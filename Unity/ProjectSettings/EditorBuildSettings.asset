@@ -6,8 +6,17 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 55daccc09a3b69647bbab145b54a3ab3
+    path: Assets/Salle1_Prehistoire/Scenes/Salle1_Prehistoire.unity
+    guid: 84c3c70e0e5eb244db6cd5dc243f7bf2
+  - enabled: 1
+    path: Assets/Salle2_Japon/Scenes/Salle2_Japon.unity
+    guid: 48fc0669c4711934e9d8fd069f96f12a
+  - enabled: 1
+    path: Assets/Salle3_Vampire/Scenes/Salle3_Vampire.unity
+    guid: 9e9287c54d0560c42b6dd7379e95f20e
+  - enabled: 1
+    path: Assets/Salle4_Futur/Scenes/Salle4_Futur.unity
+    guid: a7aa3454c70599f48b582364a561b4dc
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: bfa1182bd221b4ca89619141f66f1260, type: 2}
     Unity.XR.WindowsMR.Settings: {fileID: 11400000, guid: dc5a169419fa04987b057f65238cf3ba, type: 2}
