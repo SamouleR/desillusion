@@ -100,12 +100,30 @@ public static class GreyboxCrypte
         Cube("Pied du pupitre", registre, new Vector3(-1.3f, 0.55f, 0.1f), new Vector3(0.12f, 1.1f, 0.12f), bois);
         Cube("Plateau incliné", registre, new Vector3(-1.25f, 1.12f, 0.1f), new Vector3(0.45f, 0.04f, 0.55f), bois)
             .transform.rotation = Quaternion.Euler(0, 0, -20f);
-        Cube("Registre ouvert", registre, new Vector3(-1.24f, 1.16f, 0.1f), new Vector3(0.32f, 0.03f, 0.42f), interactif)
-            .transform.rotation = Quaternion.Euler(0, 0, -20f);
+        var livre = Cube("Registre", registre, new Vector3(-1.24f, 1.16f, 0.1f), new Vector3(0.32f, 0.03f, 0.42f), interactif);
+        livre.transform.rotation = Quaternion.Euler(0, 0, -20f);
+        var lettres = Cube("Lettres de la famille (apparaissent)", registre, new Vector3(-1.05f, 1.2f, 0.42f), new Vector3(0.18f, 0.01f, 0.24f), drap, false);
+        lettres.transform.rotation = Quaternion.Euler(0, 15f, -20f);
+        livre.AddComponent<XRSimpleInteractable>();
+        var indRegistre = livre.AddComponent<IndiceObjet>();
+        indRegistre.idCarnet = "vampire_registre";
+        indRegistre.phrase = "Trois morts en deux ans.\nToux, amaigrissement.";
+        indRegistre.aAfficher = lettres;
 
         // 3. Thermomètre au mur, près de la porte
         var froid = Groupe("3 Thermomètre", root);
-        Cube("Thermomètre", froid, new Vector3(-1.57f, 1.4f, -1.1f), new Vector3(0.04f, 0.3f, 0.06f), interactif);
+        var thermo = Cube("Thermomètre", froid, new Vector3(-1.57f, 1.4f, -1.1f), new Vector3(0.04f, 0.3f, 0.06f), interactif);
+        var rbThermo = thermo.AddComponent<Rigidbody>();
+        rbThermo.isKinematic = true;
+        rbThermo.mass = 0.2f;
+        rbThermo.interpolation = RigidbodyInterpolation.Interpolate;
+        var grabThermo = thermo.AddComponent<XRGrabInteractable>();
+        grabThermo.movementType = XRBaseInteractable.MovementType.VelocityTracking;
+        grabThermo.throwOnDetach = false;
+        var indThermo = thermo.AddComponent<IndiceObjet>();
+        indThermo.idCarnet = "vampire_froid";
+        indThermo.phrase = "-8 °C dans la crypte.";
+        indThermo.libererApresPrise = true;
 
         // 4. Table de labo à l'est, microscope = support réel imprimé en 3D
         var labo = Groupe("4 Laboratoire", root);
@@ -119,6 +137,17 @@ public static class GreyboxCrypte
         Cube("Journal de Koch", labo, new Vector3(1.2f, 0.835f, 0.6f), new Vector3(0.3f, 0.02f, 0.4f), interactif);
         var bougie = Cube("Bougie", labo, new Vector3(1.45f, 0.88f, 0.55f), new Vector3(0.04f, 0.12f, 0.04f), drap);
         Lumiere("Lumière bougie", bougie.transform, new Vector3(0, 0.6f, 0), new Color(1f, 0.62f, 0.3f), 0.6f, 2.5f);
+
+        // Fin de l'enquête : la table de labo s'éclaire
+        var spot = new GameObject("Lumière labo (fin d'enquête)");
+        spot.transform.SetParent(labo, false);
+        spot.transform.position = new Vector3(1.2f, 2.3f, 0.1f);
+        spot.transform.rotation = Quaternion.Euler(90f, 0, 0);
+        var ls = spot.AddComponent<Light>();
+        ls.type = LightType.Spot; ls.spotAngle = 50f; ls.range = 3f; ls.intensity = 2.5f;
+        ls.color = new Color(1f, 0.85f, 0.6f); ls.shadows = LightShadows.None;
+        var enqueteCrypte = root.gameObject.AddComponent<EnqueteCrypte>();
+        enqueteCrypte.aActiver = spot;
 
         // 5. Tableau des cartes, mur ouest côté nord
         var tableau = Groupe("5 Tableau des signes (3 cartes)", root);

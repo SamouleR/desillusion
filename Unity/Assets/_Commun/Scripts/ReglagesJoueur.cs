@@ -11,8 +11,11 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 /// </summary>
 public class ReglagesJoueur : MonoBehaviour
 {
-    [Tooltip("Décoché : on ne peut attraper qu'à portée de main")]
+    [Tooltip("Décoché : on ne peut attraper qu'à portée de main (dans le casque)")]
     public bool priseADistance = false;
+
+    [Tooltip("Coché : prise à distance quand même dans l'éditeur, pour développer sans casque. N'a aucun effet dans le jeu final.")]
+    public bool priseADistanceDansEditeur = true;
 
     [Tooltip("Rayon (m) autour des yeux qui déclenche le fondu au noir")]
     public float rayonTete = 0.12f;
@@ -28,7 +31,7 @@ public class ReglagesJoueur : MonoBehaviour
     void Start()
     {
         foreach (var nf in GetComponentsInChildren<NearFarInteractor>(true))
-            nf.enableFarCasting = priseADistance;
+            nf.enableFarCasting = priseADistance || (Application.isEditor && priseADistanceDansEditeur);
 
         cam = GetComponentInChildren<Camera>();
         if (cam == null) return;
