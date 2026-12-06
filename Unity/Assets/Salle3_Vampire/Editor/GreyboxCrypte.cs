@@ -1,0 +1,190 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+/// <summary>
+/// Salle 3 : génère la greybox de la crypte (cubes gris + lumières) dans la scène Salle3_Vampire.
+/// Menu : Désillusion > Salle 3 : générer la greybox de la crypte.
+/// Relancer le menu remplace l'ancienne greybox (objet « Greybox crypte »).
+/// Repères : la zone de jeu réelle 3 x 3 m est centrée sur (0, 0, 0). Nord = +Z, porte au sud (-Z).
+/// Couleurs : gris = décor, ambre = objet interactif, cyan = objet réel dans la pièce (support imprimé 3D).
+/// </summary>
+public static class GreyboxCrypte
+{
+    const string ScenePath = "Assets/Salle3_Vampire/Scenes/Salle3_Vampire.unity";
+    const string MatDir = "Assets/Salle3_Vampire/Materiaux/Greybox";
+
+    static Material pierre, bois, interactif, reel, drap, verre;
+
+    [MenuItem("Désillusion/Salle 3 : générer la greybox de la crypte")]
+    static void Generer()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        var scene = EditorSceneManager.OpenScene(ScenePath);
+
+        var ancien = GameObject.Find("Greybox crypte");
+        if (ancien != null) Object.DestroyImmediate(ancien);
+
+        CreerMateriaux();
+        var root = new GameObject("Greybox crypte").transform;
+
+        // Pièce : intérieur 3,2 x 3,2 m, hauteur 2,6 m, porte de 1 m au sud
+        var murs = Groupe("Murs", root);
+        Cube("Sol pierre", murs, new Vector3(0, -0.05f, 0), new Vector3(3.6f, 0.1f, 3.6f), pierre, false);
+        Cube("Plafond", murs, new Vector3(0, 2.65f, 0), new Vector3(3.6f, 0.1f, 3.6f), pierre);
+        Cube("Mur nord (bas)", murs, new Vector3(0, 0.75f, 1.7f), new Vector3(3.6f, 1.5f, 0.2f), pierre);
+        Cube("Mur nord (gauche fenêtre)", murs, new Vector3(-1.1f, 2.05f, 1.7f), new Vector3(1.4f, 1.1f, 0.2f), pierre);
+        Cube("Mur nord (droite fenêtre)", murs, new Vector3(1.1f, 2.05f, 1.7f), new Vector3(1.4f, 1.1f, 0.2f), pierre);
+        Cube("Mur nord (haut)", murs, new Vector3(0, 2.5f, 1.7f), new Vector3(0.8f, 0.2f, 0.2f), pierre);
+        Cube("Mur ouest", murs, new Vector3(-1.7f, 1.3f, 0), new Vector3(0.2f, 2.6f, 3.6f), pierre);
+        Cube("Mur est", murs, new Vector3(1.7f, 1.3f, 0), new Vector3(0.2f, 2.6f, 3.6f), pierre);
+        Cube("Mur sud (gauche porte)", murs, new Vector3(-1.15f, 1.3f, -1.7f), new Vector3(1.3f, 2.6f, 0.2f), pierre);
+        Cube("Mur sud (droite porte)", murs, new Vector3(1.15f, 1.3f, -1.7f), new Vector3(1.3f, 2.6f, 0.2f), pierre);
+        Cube("Mur sud (linteau)", murs, new Vector3(0, 2.4f, -1.7f), new Vector3(1f, 0.4f, 0.2f), pierre);
+        Cube("Croix (relief)", murs, new Vector3(0.75f, 1.9f, 1.58f), new Vector3(0.08f, 0.45f, 0.04f), pierre);
+        Cube("Croix (barre)", murs, new Vector3(0.75f, 2f, 1.58f), new Vector3(0.28f, 0.08f, 0.04f), pierre);
+        Cube("Porte entrouverte", murs, new Vector3(-0.35f, 1.1f, -1.95f), new Vector3(0.9f, 2.2f, 0.06f), bois)
+            .transform.rotation = Quaternion.Euler(0, -35f, 0);
+
+        // 1. Cercueil au nord, sur tréteaux, couvercle appuyé derrière
+        var cercueil = Groupe("1 Cercueil (illusion + loupe)", root);
+        Cube("Tréteau gauche", cercueil, new Vector3(-0.7f, 0.25f, 1f), new Vector3(0.1f, 0.5f, 0.6f), bois);
+        Cube("Tréteau droit", cercueil, new Vector3(0.7f, 0.25f, 1f), new Vector3(0.1f, 0.5f, 0.6f), bois);
+        Cube("Caisse", cercueil, new Vector3(0, 0.62f, 1f), new Vector3(1.9f, 0.25f, 0.6f), bois);
+        Cube("Corps sous drap", cercueil, new Vector3(0, 0.8f, 1f), new Vector3(1.6f, 0.14f, 0.42f), drap);
+        Cube("Couvercle appuyé", cercueil, new Vector3(1.05f, 1f, 1.45f), new Vector3(0.65f, 1.9f, 0.06f), bois)
+            .transform.rotation = Quaternion.Euler(-12f, 0, 0);
+        Cube("Sacoche du médecin (loupe)", cercueil, new Vector3(-0.75f, 0.12f, 0.55f), new Vector3(0.35f, 0.24f, 0.2f), interactif);
+        Marqueur("Point d'apparition de la silhouette", cercueil, new Vector3(0, 1.4f, 1.45f));
+
+        // 2. Registre sur pupitre, à l'ouest
+        var registre = Groupe("2 Registre et lettres", root);
+        Cube("Pied du pupitre", registre, new Vector3(-1.3f, 0.55f, 0.1f), new Vector3(0.12f, 1.1f, 0.12f), bois);
+        Cube("Plateau incliné", registre, new Vector3(-1.25f, 1.12f, 0.1f), new Vector3(0.45f, 0.04f, 0.55f), bois)
+            .transform.rotation = Quaternion.Euler(0, 0, -20f);
+        Cube("Registre ouvert", registre, new Vector3(-1.24f, 1.16f, 0.1f), new Vector3(0.32f, 0.03f, 0.42f), interactif)
+            .transform.rotation = Quaternion.Euler(0, 0, -20f);
+
+        // 3. Thermomètre au mur, près de la porte
+        var froid = Groupe("3 Thermomètre", root);
+        Cube("Thermomètre", froid, new Vector3(-1.57f, 1.4f, -1.1f), new Vector3(0.04f, 0.3f, 0.06f), interactif);
+
+        // 4. Table de labo à l'est, microscope = support réel imprimé en 3D
+        var labo = Groupe("4 Laboratoire", root);
+        Cube("Plateau de table", labo, new Vector3(1.25f, 0.8f, 0.1f), new Vector3(0.6f, 0.05f, 1.3f), bois);
+        foreach (var p in new[] { new Vector3(1.0f, 0.39f, -0.5f), new Vector3(1.5f, 0.39f, -0.5f), new Vector3(1.0f, 0.39f, 0.7f), new Vector3(1.5f, 0.39f, 0.7f) })
+            Cube("Pied", labo, p, new Vector3(0.06f, 0.78f, 0.06f), bois);
+        Cube("Microscope (support réel)", labo, new Vector3(1.3f, 1.0f, 0.25f), new Vector3(0.18f, 0.35f, 0.25f), reel);
+        Cube("Mouchoir", labo, new Vector3(1.15f, 0.835f, -0.2f), new Vector3(0.18f, 0.01f, 0.18f), interactif);
+        Cube("Lames de verre", labo, new Vector3(1.15f, 0.83f, 0.0f), new Vector3(0.08f, 0.01f, 0.2f), verre);
+        Cube("Flacon de colorant", labo, new Vector3(1.4f, 0.9f, -0.3f), new Vector3(0.06f, 0.14f, 0.06f), interactif);
+        Cube("Journal de Koch", labo, new Vector3(1.2f, 0.835f, 0.6f), new Vector3(0.3f, 0.02f, 0.4f), interactif);
+        var bougie = Cube("Bougie", labo, new Vector3(1.45f, 0.88f, 0.55f), new Vector3(0.04f, 0.12f, 0.04f), drap);
+        Lumiere("Lumière bougie", bougie.transform, new Vector3(0, 0.6f, 0), new Color(1f, 0.62f, 0.3f), 0.6f, 2.5f);
+
+        // 5. Tableau des cartes, mur ouest côté nord
+        var tableau = Groupe("5 Tableau des signes (3 cartes)", root);
+        Cube("Tableau", tableau, new Vector3(-1.57f, 1.45f, 1.05f), new Vector3(0.04f, 0.7f, 0.9f), bois);
+        for (int i = 0; i < 3; i++)
+            Cube("Emplacement carte " + (i + 1), tableau, new Vector3(-1.54f, 1.6f - i * 0.22f, 1.05f), new Vector3(0.02f, 0.16f, 0.6f), interactif);
+
+        // Lanterne : premier objet ramassé, au départ du joueur
+        var lanterne = Cube("Lanterne (à ramasser)", root, new Vector3(0.35f, 0.12f, -0.45f), new Vector3(0.15f, 0.25f, 0.15f), interactif);
+        Lumiere("Lumière lanterne", lanterne.transform, new Vector3(0, 0.4f, 0), new Color(1f, 0.7f, 0.35f), 1.2f, 4f);
+
+        // Brume et neige : simples repères pour plus tard
+        Marqueur("Neige qui entre par la porte (particules)", root, new Vector3(0, 0.1f, -1.4f));
+        Marqueur("Brume au sol (particules)", root, new Vector3(0, 0.05f, 0.4f));
+
+        // Ambiance : nuit d'hiver, lumière lunaire froide par la fenêtre
+        foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            if (l.type == LightType.Directional)
+            {
+                l.color = new Color(0.55f, 0.65f, 0.9f);
+                l.intensity = 0.15f;
+                l.transform.rotation = Quaternion.Euler(35f, 180f, 0);
+            }
+        RenderSettings.ambientMode = AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.05f, 0.06f, 0.09f);
+
+        // Joueur au point de départ J
+        var joueur = GameObject.Find("Joueur VR");
+        if (joueur != null) joueur.transform.position = new Vector3(0, 0, -0.6f);
+
+        // Portail près de la porte pour les tests (la vraie sortie se fera par la vue du microscope)
+        var portail = Object.FindFirstObjectByType<PortailSalle>();
+        if (portail != null) portail.transform.position = new Vector3(0, 0.01f, -1.35f);
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Debug.Log("[Salle 3] Greybox de la crypte générée.");
+    }
+
+    static void CreerMateriaux()
+    {
+        if (!AssetDatabase.IsValidFolder(MatDir))
+            AssetDatabase.CreateFolder("Assets/Salle3_Vampire/Materiaux", "Greybox");
+        pierre = Mat("GB_Pierre", new Color(0.35f, 0.36f, 0.4f));
+        bois = Mat("GB_Bois", new Color(0.32f, 0.24f, 0.18f));
+        drap = Mat("GB_Drap", new Color(0.8f, 0.78f, 0.72f));
+        interactif = Mat("GB_Interactif", new Color(0.95f, 0.65f, 0.2f));
+        reel = Mat("GB_Reel", new Color(0.2f, 0.85f, 0.85f));
+        verre = Mat("GB_Verre", new Color(0.75f, 0.85f, 0.9f));
+    }
+
+    static Material Mat(string nom, Color c)
+    {
+        string path = $"{MatDir}/{nom}.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null)
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            m = new Material(shader);
+            AssetDatabase.CreateAsset(m, path);
+        }
+        m.SetColor("_BaseColor", c);
+        m.SetColor("_Color", c);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    static Transform Groupe(string nom, Transform parent)
+    {
+        var g = new GameObject(nom).transform;
+        g.SetParent(parent, false);
+        return g;
+    }
+
+    static GameObject Cube(string nom, Transform parent, Vector3 pos, Vector3 taille, Material m, bool collider = true)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = nom;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = pos;
+        go.transform.localScale = taille;
+        go.GetComponent<Renderer>().sharedMaterial = m;
+        if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
+        return go;
+    }
+
+    static void Marqueur(string nom, Transform parent, Vector3 pos)
+    {
+        var go = new GameObject("[repère] " + nom);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = pos;
+    }
+
+    static void Lumiere(string nom, Transform parent, Vector3 posLocale, Color c, float intensite, float portee)
+    {
+        var go = new GameObject(nom);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = posLocale;
+        var l = go.AddComponent<Light>();
+        l.type = LightType.Point;
+        l.color = c;
+        l.intensity = intensite;
+        l.range = portee;
+        l.shadows = LightShadows.None;
+    }
+}
