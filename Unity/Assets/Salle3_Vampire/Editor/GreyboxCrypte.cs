@@ -54,11 +54,25 @@ public static class GreyboxCrypte
         Cube("Tréteau gauche", cercueil, new Vector3(-0.7f, 0.25f, 1f), new Vector3(0.1f, 0.5f, 0.6f), bois);
         Cube("Tréteau droit", cercueil, new Vector3(0.7f, 0.25f, 1f), new Vector3(0.1f, 0.5f, 0.6f), bois);
         Cube("Caisse", cercueil, new Vector3(0, 0.62f, 1f), new Vector3(1.9f, 0.25f, 0.6f), bois);
-        Cube("Corps sous drap", cercueil, new Vector3(0, 0.8f, 1f), new Vector3(1.6f, 0.14f, 0.42f), drap);
+        var corpsDrap = Cube("Corps sous drap", cercueil, new Vector3(0, 0.8f, 1f), new Vector3(1.6f, 0.14f, 0.42f), drap);
         Cube("Couvercle appuyé", cercueil, new Vector3(1.05f, 1f, 1.45f), new Vector3(0.65f, 1.9f, 0.06f), bois)
             .transform.rotation = Quaternion.Euler(-12f, 0, 0);
         Cube("Sacoche du médecin (loupe)", cercueil, new Vector3(-0.45f, 0.12f, 0.35f), new Vector3(0.35f, 0.24f, 0.2f), interactif);
-        Marqueur("Point d'apparition de la silhouette", cercueil, new Vector3(0, 1.4f, 1.45f));
+        // Silhouette du vampire (provisoire : forme translucide derrière le cercueil)
+        var silhouette = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        silhouette.name = "Silhouette du vampire (brume)";
+        Object.DestroyImmediate(silhouette.GetComponent<Collider>());
+        silhouette.transform.SetParent(cercueil, false);
+        silhouette.transform.localPosition = new Vector3(0, 1.25f, 1.45f);
+        silhouette.transform.localScale = new Vector3(0.45f, 0.75f, 0.25f);
+        var matSil = AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}/GB_Silhouette.mat");
+        if (matSil == null)
+        {
+            matSil = new Material(Shader.Find("Sprites/Default"));
+            AssetDatabase.CreateAsset(matSil, $"{MatDir}/GB_Silhouette.mat");
+        }
+        matSil.color = new Color(0.6f, 0.7f, 0.9f, 0.3f);
+        silhouette.GetComponent<Renderer>().sharedMaterial = matSil;
 
         // Loupe posée sur la sacoche, attrapable
         var loupeGo = new GameObject("Loupe (attrapable)");
@@ -189,11 +203,57 @@ public static class GreyboxCrypte
         var enqueteCrypte = root.gameObject.AddComponent<EnqueteCrypte>();
         enqueteCrypte.aActiver = spot;
 
-        // 5. Tableau des cartes, mur ouest côté nord
+        // 5. Tableau des signes : poser chaque carte d'explication sur le bon signe
         var tableau = Groupe("5 Tableau des signes (3 cartes)", root);
-        Cube("Tableau", tableau, new Vector3(-1.57f, 1.45f, 1.05f), new Vector3(0.04f, 0.7f, 0.9f), bois);
+        Cube("Tableau", tableau, new Vector3(-1.57f, 1.45f, 1.05f), new Vector3(0.04f, 0.75f, 0.95f), bois);
+        string[] ids = { "bouche", "ventre", "ongles" };
+        string[] signes = { "Sang à la bouche", "Ventre gonflé", "Ongles longs" };
+        string[] explications = { "Liquides de\ndécomposition", "Gaz de\ndécomposition", "La peau se rétracte\nen séchant" };
+        var emplacements = new SocketCarte[3];
         for (int i = 0; i < 3; i++)
-            Cube("Emplacement carte " + (i + 1), tableau, new Vector3(-1.54f, 1.6f - i * 0.22f, 1.05f), new Vector3(0.02f, 0.16f, 0.6f), interactif);
+        {
+            float y = 1.7f - i * 0.25f;
+            Texte("Signe " + signes[i], tableau, new Vector3(-1.54f, y, 1.32f), signes[i], 0.35f);
+            Cube("Emplacement " + ids[i], tableau, new Vector3(-1.545f, y, 0.95f), new Vector3(0.01f, 0.13f, 0.2f), drap, false);
+            var slot = new GameObject("Socket " + ids[i]);
+            slot.transform.SetParent(tableau, false);
+            slot.transform.position = new Vector3(-1.53f, y, 0.95f);
+            slot.transform.rotation = Quaternion.Euler(0, 0, 90f);
+            var bc = slot.AddComponent<BoxCollider>();
+            bc.isTrigger = true;
+            bc.size = new Vector3(0.18f, 0.1f, 0.24f);
+            var sc = slot.AddComponent<SocketCarte>();
+            sc.idSigneAttendu = ids[i];
+            emplacements[i] = sc;
+        }
+
+        // Rebord sous le tableau, où apparaissent les cartes (dans le désordre)
+        Cube("Rebord", tableau, new Vector3(-1.45f, 0.95f, 1.05f), new Vector3(0.22f, 0.04f, 0.95f), bois);
+        var cartes = Groupe("Cartes d'explication", tableau);
+        int[] ordre = { 2, 0, 1 };
+        for (int k = 0; k < 3; k++)
+        {
+            int i = ordre[k];
+            var carte = new GameObject("Carte : " + ids[i]);
+            carte.transform.SetParent(cartes, false);
+            carte.transform.position = new Vector3(-1.43f, 0.985f, 0.75f + k * 0.3f);
+            Cube("Papier", carte.transform, Vector3.zero, new Vector3(0.12f, 0.006f, 0.18f), drap);
+            var t = Texte("Texte", carte.transform, new Vector3(-1.43f, 0.99f, 0.75f + k * 0.3f), explications[i], 0.22f);
+            t.transform.rotation = Quaternion.Euler(90f, -90f, 0);
+            Attrapable(carte, 0.03f);
+            carte.AddComponent<CarteExplication>().idSigne = ids[i];
+        }
+
+        // Révélation et sortie
+        var revel = root.gameObject.AddComponent<RevelationCrypte>();
+        revel.cartes = cartes.gameObject;
+        revel.emplacements = emplacements;
+        revel.silhouette = silhouette.GetComponent<Renderer>();
+        revel.corps = corpsDrap.GetComponent<Renderer>();
+        var phrase = new GameObject("Position phrase du père");
+        phrase.transform.SetParent(root, false);
+        phrase.transform.position = new Vector3(0, 1.6f, 1.3f);
+        revel.positionPhrase = phrase.transform;
 
         // Lanterne : premier objet ramassé, au départ du joueur
         // Lanterne : premier objet ramassé, au départ du joueur. Le corps se balance sous l'anse.
@@ -292,6 +352,21 @@ public static class GreyboxCrypte
         m.SetColor("_Color", c);
         EditorUtility.SetDirty(m);
         return m;
+    }
+
+    static TMPro.TextMeshPro Texte(string nom, Transform parent, Vector3 posMonde, string contenu, float taille)
+    {
+        var go = new GameObject(nom);
+        go.transform.SetParent(parent, false);
+        go.transform.position = posMonde;
+        go.transform.rotation = Quaternion.LookRotation(Vector3.left);
+        var t = go.AddComponent<TMPro.TextMeshPro>();
+        t.text = contenu;
+        t.fontSize = taille;
+        t.alignment = TMPro.TextAlignmentOptions.Center;
+        t.rectTransform.sizeDelta = new Vector2(0.4f, 0.12f);
+        t.color = new Color(0.15f, 0.1f, 0.08f);
+        return t;
     }
 
     static void Attrapable(GameObject go, float masse)

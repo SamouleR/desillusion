@@ -27,6 +27,18 @@ public class SocketMicroscope : XRSocketInteractor
     protected override void OnSelectEntered(SelectEnterEventArgs args)
     {
         base.OnSelectEntered(args);
+        MarquerLamePosee();
+    }
+
+    /// <summary>Tests sans casque : fait comme si la lame préparée était posée.</summary>
+    public void ForcerPourTest()
+    {
+        Carnet.Ajouter("vampire_lame_preparee");
+        MarquerLamePosee();
+    }
+
+    void MarquerLamePosee()
+    {
         if (LamePosee) return;
         LamePosee = true;
         Carnet.Ajouter("vampire_lame_posee");

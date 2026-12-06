@@ -16,11 +16,13 @@ public class MoletteMiseAuPoint : MonoBehaviour
     [Tooltip("Rotation totale (degrés) pour aller de 0 à 1")] public float courseDegres = 300f;
     [Range(0, 1)] public float valeur = 0.1f;
     [Tooltip("Partie visuelle qui tourne")] public Transform visuel;
+    [Tooltip("Déplacement vertical de la main (m) pour aller de 0 à 1")] public float courseMain = 0.25f;
 
     public float Valeur => valeur;
 
     XRSimpleInteractable interactable;
     Vector3 refPrec;
+    float hauteurPrec;
     bool enMain;
     float dernierCran;
 
@@ -37,7 +39,10 @@ public class MoletteMiseAuPoint : MonoBehaviour
             Vector3 refActuelle = Vector3.ProjectOnPlane(main.up, axe);
             if (enMain && refActuelle.sqrMagnitude > 0.0001f && refPrec.sqrMagnitude > 0.0001f)
                 delta = Vector3.SignedAngle(refPrec, refActuelle, axe);
+            if (enMain)
+                delta += (main.position.y - hauteurPrec) / courseMain * courseDegres;
             refPrec = refActuelle;
+            hauteurPrec = main.position.y;
             enMain = true;
         }
         else enMain = false;
@@ -51,8 +56,13 @@ public class MoletteMiseAuPoint : MonoBehaviour
         }
 #endif
         if (Mathf.Approximately(delta, 0f)) return;
+        Regler(valeur + delta / courseDegres);
 
-        valeur = Mathf.Clamp01(valeur + delta / courseDegres);
+    }
+
+    public void Regler(float v)
+    {
+        valeur = Mathf.Clamp01(v);
         if (visuel != null) visuel.localRotation = Quaternion.Euler(0, 0, valeur * courseDegres);
 
         // petit « cran » dans la manette tous les 0,05

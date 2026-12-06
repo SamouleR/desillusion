@@ -8,7 +8,8 @@ using UnityEngine.InputSystem;
 /// Vue dans le microscope (salle 3). Quand la lame est posée et que le joueur approche la tête de l'oculaire,
 /// l'image des bacilles remplit son champ de vision. Elle est floue, et devient nette quand la molette
 /// est au bon réglage. Gardée nette 1 seconde : la découverte est notée.
-/// Dans l'éditeur : F7 pour regarder dedans, flèches haut / bas pour la molette.
+/// Dans l'éditeur : F9 = lame posée + regarder dedans, F7 = regarder / ne plus regarder,
+/// F8 = mise au point automatique, flèches haut / bas = molette.
 /// L'image est générée par le script : bacilles rouges en bâtonnets sur fond bleu (coloration de Ziehl-Neelsen).
 /// </summary>
 public class VueMicroscope : MonoBehaviour
@@ -45,6 +46,15 @@ public class VueMicroscope : MonoBehaviour
         {
             forceEditeur = !forceEditeur;
             if (forceEditeur && cam != null) PlacerDevant(cam);
+        }
+        // F8 = mise au point automatique, F9 = lame posée + regarder dedans (sauter le frottement)
+        if (Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame && molette != null)
+            molette.Regler(reglageNet);
+        if (Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame && platine != null && cam != null)
+        {
+            platine.ForcerPourTest();
+            forceEditeur = true;
+            PlacerDevant(cam);
         }
 #endif
         bool teteProche = cam != null && oculaire != null
@@ -187,7 +197,7 @@ public class VueMicroscope : MonoBehaviour
             for (int x = 0; x < Taille; x++)
             {
                 float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
-                if (d > rayon) px[y * Taille + x] = Color.black;
+                if (d > rayon) px[y * Taille + x] = Color.clear;
                 else if (d > rayon - 12) px[y * Taille + x] = Color.Lerp(px[y * Taille + x], Color.black, (d - (rayon - 12)) / 12f);
             }
     }
