@@ -333,6 +333,7 @@ public static class GreyboxCrypte
         var portail = Object.FindFirstObjectByType<PortailSalle>();
         if (portail != null) portail.transform.position = new Vector3(0, 0.01f, -1.35f);
 
+        HabillageCrypte.Appliquer(root);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         Debug.Log("[Salle 3] Greybox de la crypte générée.");
