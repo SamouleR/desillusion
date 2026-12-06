@@ -28,6 +28,7 @@ public static class GreyboxCrypte
         if (ancien != null) Object.DestroyImmediate(ancien);
 
         CreerMateriaux();
+        int calqueLoupe = AssurerCalque(Loupe.NomCalque, 8);
         var root = new GameObject("Greybox crypte").transform;
 
         // Pièce : intérieur 3,2 x 3,2 m, hauteur 2,6 m, porte de 1 m au sud
@@ -98,16 +99,22 @@ public static class GreyboxCrypte
         grabLoupe.attachTransform = manche.transform;
         grabLoupe.movementType = XRBaseInteractable.MovementType.VelocityTracking;
         grabLoupe.throwOnDetach = false;
-        loupeGo.AddComponent<Loupe>().verre = verreGo.transform;
+        var loupe = loupeGo.AddComponent<Loupe>();
+        loupe.verre = verreGo.transform;
+        loupe.materiauImage = MatImageLoupe();
 
         // 3 signes à examiner sur le corps
         var enquete = cercueil.gameObject.AddComponent<EnqueteCorps>();
         enquete.signes = new[]
         {
-            Signe("Signe : bouche", cercueil, new Vector3(-0.7f, 0.9f, 1f), "vampire_signe_bouche", "Du sang à la bouche ?"),
-            Signe("Signe : ventre", cercueil, new Vector3(0f, 0.9f, 1f), "vampire_signe_ventre", "Le ventre est gonflé ?"),
-            Signe("Signe : mains", cercueil, new Vector3(0.35f, 0.88f, 0.8f), "vampire_signe_ongles", "Les ongles ont poussé ?"),
+            Signe("Signe : bouche", cercueil, new Vector3(-0.7f, 0.874f, 1f), "vampire_signe_bouche", "Du sang à la bouche ?"),
+            Signe("Signe : ventre", cercueil, new Vector3(0f, 0.874f, 1f), "vampire_signe_ventre", "Le ventre est gonflé ?"),
+            Signe("Signe : mains", cercueil, new Vector3(0.35f, 0.874f, 0.82f), "vampire_signe_ongles", "Les ongles ont poussé ?"),
         };
+        // Détails minuscules, visibles seulement à travers la loupe
+        DetailsSigne(enquete.signes[0], calqueLoupe, Mat("Detail_Sang", new Color(0.35f, 0.02f, 0.02f)), 7, new Vector3(0.012f, 0.001f, 0.009f), 0.03f, 31);
+        DetailsSigne(enquete.signes[1], calqueLoupe, Mat("Detail_Veines", new Color(0.25f, 0.12f, 0.3f)), 9, new Vector3(0.05f, 0.001f, 0.003f), 0.06f, 17);
+        DetailsSigne(enquete.signes[2], calqueLoupe, Mat("Detail_Ongles", new Color(0.75f, 0.7f, 0.55f)), 5, new Vector3(0.006f, 0.003f, 0.028f), 0.025f, 5);
 
         // 2. Registre sur pupitre, à l'ouest
         var registre = Groupe("2 Registre et lettres", root);
@@ -190,7 +197,7 @@ public static class GreyboxCrypte
         Cube("Flacon de colorant", labo, new Vector3(1.4f, 0.9f, -0.3f), new Vector3(0.06f, 0.14f, 0.06f), interactif);
         Cube("Journal de Koch", labo, new Vector3(1.2f, 0.835f, 0.6f), new Vector3(0.3f, 0.02f, 0.4f), interactif);
         var bougie = Cube("Bougie", labo, new Vector3(1.45f, 0.88f, 0.55f), new Vector3(0.04f, 0.12f, 0.04f), drap);
-        Lumiere("Lumière bougie", bougie.transform, new Vector3(0, 0.6f, 0), new Color(1f, 0.62f, 0.3f), 0.6f, 2.5f);
+        var lumBougie = Lumiere("Lumière bougie", bougie.transform, new Vector3(0, 0.6f, 0), new Color(1f, 0.62f, 0.3f), 0.6f, 2.5f);
 
         // Fin de l'enquête : la table de labo s'éclaire
         var spot = new GameObject("Lumière labo (fin d'enquête)");
@@ -202,6 +209,21 @@ public static class GreyboxCrypte
         ls.color = new Color(1f, 0.85f, 0.6f); ls.shadows = LightShadows.None;
         var enqueteCrypte = root.gameObject.AddComponent<EnqueteCrypte>();
         enqueteCrypte.aActiver = spot;
+
+        // 1bis. Illusion : silhouette du coin de l'œil, drap qui respire, bougie qui vacille
+        var illusion = cercueil.gameObject.AddComponent<IllusionCrypte>();
+        illusion.silhouette = silhouette.GetComponent<Renderer>();
+        illusion.drap = corpsDrap.transform;
+        illusion.bougie = lumBougie;
+        var points = new[] { new Vector3(0, 1.25f, 1.45f), new Vector3(1.3f, 1.2f, 1.35f), new Vector3(-1.2f, 1.2f, -0.6f), new Vector3(0.9f, 1.2f, -1.2f) };
+        illusion.apparitions = new Transform[points.Length];
+        for (int i = 0; i < points.Length; i++)
+        {
+            var a = new GameObject("[repère] Apparition silhouette " + (i + 1)).transform;
+            a.SetParent(cercueil, false);
+            a.position = points[i];
+            illusion.apparitions[i] = a;
+        }
 
         // 5. Tableau des signes : poser chaque carte d'explication sur le bon signe
         var tableau = Groupe("5 Tableau des signes (3 cartes)", root);
@@ -318,6 +340,52 @@ public static class GreyboxCrypte
         var portail = Object.FindFirstObjectByType<PortailSalle>();
         if (portail != null) portail.transform.position = new Vector3(0, 0.01f, -1.35f);
 
+        // Arrivée (fondu depuis le noir + intro), aide progressive et son d'ambiance
+        var aide = root.gameObject.AddComponent<AideSalle3>();
+        aide.etapes = new[]
+        {
+            new AideSalle3.Etape { nom = "Examiner le corps", idTermine = "vampire_corps_examine", cibles = new[] { loupeGo },
+                aideVague = "Le médecin n'est pas venu les mains vides.\nSa sacoche est restée près du cercueil.",
+                aideClaire = "Prends la loupe et regarde de près\nla bouche, le ventre et les mains du corps." },
+            new AideSalle3.Etape { nom = "Lire le registre", idTermine = "vampire_registre", cibles = new[] { livre },
+                aideVague = "Quelqu'un a noté chaque mort de cette famille.",
+                aideClaire = "Touche le registre posé sur le pupitre." },
+            new AideSalle3.Etape { nom = "Le froid", idTermine = "vampire_froid", cibles = new[] { thermo },
+                aideVague = "Pourquoi le corps est-il si bien conservé ?\nRegarde près de la porte.",
+                aideClaire = "Prends le thermomètre accroché au mur, près de la porte." },
+            new AideSalle3.Etape { nom = "Préparer la lame", idTermine = "vampire_lame_preparee", cibles = new[] { mouchoir, lame },
+                aideVague = "Le frère tousse encore.\nSon mouchoir est resté sur la table.",
+                aideClaire = "Frotte la lame de verre avec le mouchoir taché." },
+            new AideSalle3.Etape { nom = "Poser la lame", idTermine = "vampire_lame_posee", cibles = new[] { platine },
+                aideVague = "La lame est prête.\nIl faut un instrument pour voir plus petit.",
+                aideClaire = "Pose la lame préparée sous le microscope." },
+            new AideSalle3.Etape { nom = "Mise au point", idTermine = "vampire_bacilles_vus", cibles = new[] { molette },
+                aideVague = "Approche ton œil de l'oculaire.",
+                aideClaire = "Regarde dans l'oculaire et tourne la molette\njusqu'à ce que l'image soit nette." },
+            new AideSalle3.Etape { nom = "Le tableau", idTermine = "vampire_revelation", cibles = new[] { tableau.gameObject },
+                aideVague = "Chaque signe a une explication.\nLe tableau attend.",
+                aideClaire = "Pose chaque carte sous le signe qu'elle explique :\nbouche, ventre, ongles." },
+        };
+        root.gameObject.AddComponent<ArriveeSalle3>().aide = aide;
+
+        var vent = new GameObject("Son : vent par la porte");
+        vent.transform.SetParent(root, false);
+        vent.transform.localPosition = new Vector3(0, 1.3f, -1.6f);
+        var sonVent = vent.AddComponent<AudioSource>();
+        const string cheminVent = "Assets/Salle3_Vampire/Sons/Vent_provisoire.wav";
+        AssetDatabase.ImportAsset(cheminVent);
+        sonVent.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(cheminVent);
+        if (sonVent.clip == null) Debug.LogWarning("[Salle 3] Son de vent introuvable : " + cheminVent);
+        else Debug.Log("[Salle 3] Son de vent branché.");
+        sonVent.loop = true;
+        sonVent.playOnAwake = true;
+        sonVent.volume = 0.45f;
+        sonVent.spatialBlend = 0.8f;
+        sonVent.rolloffMode = AudioRolloffMode.Linear;
+        sonVent.minDistance = 1f;
+        sonVent.maxDistance = 8f;
+
+        HabillageCrypte.Appliquer(root);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         Debug.Log("[Salle 3] Greybox de la crypte générée.");
@@ -391,6 +459,62 @@ public static class GreyboxCrypte
         return i;
     }
 
+    /// <summary>Petits morceaux posés sur le drap autour du signe, sur le calque de la loupe.</summary>
+    static void DetailsSigne(IndiceLoupe signe, int calque, Material m, int nombre, Vector3 taille, float etalement, int graine)
+    {
+        var etat = Random.state;
+        Random.InitState(graine);
+        var g = new GameObject("Détail (visible à la loupe)");
+        g.transform.SetParent(signe.transform, false);
+        for (int i = 0; i < nombre; i++)
+        {
+            var c = Cube("Morceau " + i, g.transform,
+                new Vector3(Random.Range(-etalement, etalement), 0, Random.Range(-etalement, etalement)) * 1f,
+                Vector3.Scale(taille, new Vector3(Random.Range(0.7f, 1.3f), 1, Random.Range(0.7f, 1.3f))), m, false);
+            c.transform.localRotation = Quaternion.Euler(0, Random.Range(0f, 180f), 0);
+            c.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+        }
+        Random.state = etat;
+        if (calque >= 0)
+            foreach (var t in g.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = calque;
+        signe.detail = g;
+        // Un peu lumineux pour rester lisible dans la crypte sombre
+        m.EnableKeyword("_EMISSION");
+        m.SetColor("_EmissionColor", m.GetColor("_BaseColor") * 0.6f);
+    }
+
+    static Material MatImageLoupe()
+    {
+        string path = $"{MatDir}/GB_ImageLoupe.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null)
+        {
+            m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            AssetDatabase.CreateAsset(m, path);
+        }
+        m.SetFloat("_Cull", 0f);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    /// <summary>Crée le calque s'il n'existe pas (Project Settings > Tags and Layers). Renvoie son numéro.</summary>
+    static int AssurerCalque(string nom, int place)
+    {
+        int existant = LayerMask.NameToLayer(nom);
+        if (existant >= 0) return existant;
+        var tm = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+        var layers = tm.FindProperty("layers");
+        var p = layers.GetArrayElementAtIndex(place);
+        if (!string.IsNullOrEmpty(p.stringValue))
+        {
+            Debug.LogWarning($"[Salle 3] Le calque {place} est déjà pris par « {p.stringValue} », pas de calque Loupe.");
+            return -1;
+        }
+        p.stringValue = nom;
+        tm.ApplyModifiedProperties();
+        return place;
+    }
+
     static Transform Groupe(string nom, Transform parent)
     {
         var g = new GameObject(nom).transform;
@@ -417,7 +541,7 @@ public static class GreyboxCrypte
         go.transform.localPosition = pos;
     }
 
-    static void Lumiere(string nom, Transform parent, Vector3 posLocale, Color c, float intensite, float portee)
+    static Light Lumiere(string nom, Transform parent, Vector3 posLocale, Color c, float intensite, float portee)
     {
         var go = new GameObject(nom);
         go.transform.SetParent(parent, false);
@@ -428,5 +552,6 @@ public static class GreyboxCrypte
         l.intensity = intensite;
         l.range = portee;
         l.shadows = LightShadows.None;
+        return l;
     }
 }

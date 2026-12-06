@@ -1,0 +1,7 @@
+Textures : Poly Haven (https://polyhaven.com), licence CC0 (domaine public, pas d'attribution obligatoire).
+- medieval_blocks_03 (murs)
+- seaworn_stone_tiles (sol)
+- dark_wooden_planks (cercueil, table)
+- rough_wood (pupitre, tréteaux)
+- rough_linen (drap)
+Téléchargées le 06/12/2026, résolution 1K.
