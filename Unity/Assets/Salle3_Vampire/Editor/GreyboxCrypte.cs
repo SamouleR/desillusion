@@ -340,6 +340,51 @@ public static class GreyboxCrypte
         var portail = Object.FindFirstObjectByType<PortailSalle>();
         if (portail != null) portail.transform.position = new Vector3(0, 0.01f, -1.35f);
 
+        // Arrivée (fondu depuis le noir + intro), aide progressive et son d'ambiance
+        var aide = root.gameObject.AddComponent<AideSalle3>();
+        aide.etapes = new[]
+        {
+            new AideSalle3.Etape { nom = "Examiner le corps", idTermine = "vampire_corps_examine", cibles = new[] { loupeGo },
+                aideVague = "Le médecin n'est pas venu les mains vides.\nSa sacoche est restée près du cercueil.",
+                aideClaire = "Prends la loupe et regarde de près\nla bouche, le ventre et les mains du corps." },
+            new AideSalle3.Etape { nom = "Lire le registre", idTermine = "vampire_registre", cibles = new[] { livre },
+                aideVague = "Quelqu'un a noté chaque mort de cette famille.",
+                aideClaire = "Touche le registre posé sur le pupitre." },
+            new AideSalle3.Etape { nom = "Le froid", idTermine = "vampire_froid", cibles = new[] { thermo },
+                aideVague = "Pourquoi le corps est-il si bien conservé ?\nRegarde près de la porte.",
+                aideClaire = "Prends le thermomètre accroché au mur, près de la porte." },
+            new AideSalle3.Etape { nom = "Préparer la lame", idTermine = "vampire_lame_preparee", cibles = new[] { mouchoir, lame },
+                aideVague = "Le frère tousse encore.\nSon mouchoir est resté sur la table.",
+                aideClaire = "Frotte la lame de verre avec le mouchoir taché." },
+            new AideSalle3.Etape { nom = "Poser la lame", idTermine = "vampire_lame_posee", cibles = new[] { platine },
+                aideVague = "La lame est prête.\nIl faut un instrument pour voir plus petit.",
+                aideClaire = "Pose la lame préparée sous le microscope." },
+            new AideSalle3.Etape { nom = "Mise au point", idTermine = "vampire_bacilles_vus", cibles = new[] { molette },
+                aideVague = "Approche ton œil de l'oculaire.",
+                aideClaire = "Regarde dans l'oculaire et tourne la molette\njusqu'à ce que l'image soit nette." },
+            new AideSalle3.Etape { nom = "Le tableau", idTermine = "vampire_revelation", cibles = new[] { tableau.gameObject },
+                aideVague = "Chaque signe a une explication.\nLe tableau attend.",
+                aideClaire = "Pose chaque carte sous le signe qu'elle explique :\nbouche, ventre, ongles." },
+        };
+        root.gameObject.AddComponent<ArriveeSalle3>().aide = aide;
+
+        var vent = new GameObject("Son : vent par la porte");
+        vent.transform.SetParent(root, false);
+        vent.transform.localPosition = new Vector3(0, 1.3f, -1.6f);
+        var sonVent = vent.AddComponent<AudioSource>();
+        const string cheminVent = "Assets/Salle3_Vampire/Sons/Vent_provisoire.wav";
+        AssetDatabase.ImportAsset(cheminVent);
+        sonVent.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(cheminVent);
+        if (sonVent.clip == null) Debug.LogWarning("[Salle 3] Son de vent introuvable : " + cheminVent);
+        else Debug.Log("[Salle 3] Son de vent branché.");
+        sonVent.loop = true;
+        sonVent.playOnAwake = true;
+        sonVent.volume = 0.45f;
+        sonVent.spatialBlend = 0.8f;
+        sonVent.rolloffMode = AudioRolloffMode.Linear;
+        sonVent.minDistance = 1f;
+        sonVent.maxDistance = 8f;
+
         HabillageCrypte.Appliquer(root);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
