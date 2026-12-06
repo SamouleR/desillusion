@@ -131,8 +131,21 @@ public static class GreyboxCrypte
         foreach (var p in new[] { new Vector3(1.0f, 0.39f, -0.5f), new Vector3(1.5f, 0.39f, -0.5f), new Vector3(1.0f, 0.39f, 0.7f), new Vector3(1.5f, 0.39f, 0.7f) })
             Cube("Pied", labo, p, new Vector3(0.06f, 0.78f, 0.06f), bois);
         Cube("Microscope (support réel)", labo, new Vector3(1.3f, 1.0f, 0.25f), new Vector3(0.18f, 0.35f, 0.25f), reel);
-        Cube("Mouchoir", labo, new Vector3(1.15f, 0.835f, -0.2f), new Vector3(0.18f, 0.01f, 0.18f), interactif);
-        Cube("Lames de verre", labo, new Vector3(1.15f, 0.83f, 0.0f), new Vector3(0.08f, 0.01f, 0.2f), verre);
+        // Mouchoir du frère malade + lame : on frotte l'un sur l'autre
+        var mouchoir = Cube("Mouchoir (frère malade)", labo, new Vector3(1.1f, 0.84f, -0.25f), new Vector3(0.16f, 0.015f, 0.16f), interactif);
+        Attrapable(mouchoir, 0.05f);
+        var lame = Cube("Lame de verre", labo, new Vector3(1.1f, 0.835f, -0.02f), new Vector3(0.03f, 0.006f, 0.08f), verre);
+        Attrapable(lame, 0.02f);
+        lame.AddComponent<LameMicroscope>().mouchoir = mouchoir.transform;
+
+        // Platine du microscope : accepte la lame préparée
+        var platine = new GameObject("Platine (pose de la lame)");
+        platine.transform.SetParent(labo, false);
+        platine.transform.position = new Vector3(1.16f, 0.95f, 0.25f);
+        var zonePlatine = platine.AddComponent<SphereCollider>();
+        zonePlatine.isTrigger = true;
+        zonePlatine.radius = 0.07f;
+        platine.AddComponent<SocketMicroscope>();
         Cube("Flacon de colorant", labo, new Vector3(1.4f, 0.9f, -0.3f), new Vector3(0.06f, 0.14f, 0.06f), interactif);
         Cube("Journal de Koch", labo, new Vector3(1.2f, 0.835f, 0.6f), new Vector3(0.3f, 0.02f, 0.4f), interactif);
         var bougie = Cube("Bougie", labo, new Vector3(1.45f, 0.88f, 0.55f), new Vector3(0.04f, 0.12f, 0.04f), drap);
@@ -252,6 +265,17 @@ public static class GreyboxCrypte
         m.SetColor("_Color", c);
         EditorUtility.SetDirty(m);
         return m;
+    }
+
+    static void Attrapable(GameObject go, float masse)
+    {
+        var rb = go.AddComponent<Rigidbody>();
+        rb.mass = masse;
+        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+        var g = go.AddComponent<XRGrabInteractable>();
+        g.movementType = XRBaseInteractable.MovementType.VelocityTracking;
+        g.throwOnDetach = false;
     }
 
     static IndiceLoupe Signe(string nom, Transform parent, Vector3 pos, string id, string phrase)
