@@ -4,8 +4,9 @@ using UnityEngine;
 
 /// <summary>
 /// Zone du corps à examiner à la loupe (salle 3).
-/// Le joueur garde le verre de la loupe près de la zone pendant « dureeExamen » secondes :
-/// le signe est noté dans le carnet et une courte phrase apparaît.
+/// Le détail (« detail ») est sur le calque « Loupe » : on ne le voit qu'à travers le verre.
+/// Le joueur le garde au centre de la loupe pendant « dureeExamen » secondes :
+/// le signe est noté dans le carnet, le détail devient visible à l'œil nu et une courte phrase apparaît.
 /// </summary>
 public class IndiceLoupe : MonoBehaviour
 {
@@ -15,7 +16,9 @@ public class IndiceLoupe : MonoBehaviour
     [Tooltip("Phrase courte affichée quand le signe est trouvé")]
     public string phrase = "Du sang à la bouche ?";
 
-    public float distance = 0.18f;
+    [Tooltip("Petits objets du signe, sur le calque Loupe")]
+    public GameObject detail;
+    public float distance = 0.35f;
     public float dureeExamen = 1f;
 
     public bool Trouve { get; private set; }
@@ -44,8 +47,9 @@ public class IndiceLoupe : MonoBehaviour
         var loupe = Loupe.Instance;
         if (loupe == null || !loupe.EnMain) { temps = 0; return; }
 
-        if (Vector3.Distance(loupe.PositionVerre, transform.position) <= distance)
+        if (loupe.Voit(transform.position, distance))
         {
+            if (temps == 0f) loupe.Vibrer(0.15f, 0.05f);
             temps += Time.deltaTime;
             if (temps >= dureeExamen) Decouvrir(loupe);
         }
@@ -58,6 +62,8 @@ public class IndiceLoupe : MonoBehaviour
         Carnet.Ajouter(idCarnet);
         loupe.Vibrer();
         if (texte != null) texte.gameObject.SetActive(true);
+        if (detail != null)
+            foreach (var t in detail.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 0;
         Debug.Log($"[Salle 3] Signe trouvé : {phrase}");
         SigneTrouve?.Invoke(this);
     }
@@ -72,6 +78,6 @@ public class IndiceLoupe : MonoBehaviour
     void OnDrawGizmos()
     {
         Gizmos.color = Trouve ? Color.green : new Color(1f, 0.6f, 0.2f);
-        Gizmos.DrawWireSphere(transform.position, distance);
+        Gizmos.DrawWireSphere(transform.position, 0.03f);
     }
 }

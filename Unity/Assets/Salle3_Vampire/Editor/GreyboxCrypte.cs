@@ -28,6 +28,7 @@ public static class GreyboxCrypte
         if (ancien != null) Object.DestroyImmediate(ancien);
 
         CreerMateriaux();
+        int calqueLoupe = AssurerCalque(Loupe.NomCalque, 8);
         var root = new GameObject("Greybox crypte").transform;
 
         // Pièce : intérieur 3,2 x 3,2 m, hauteur 2,6 m, porte de 1 m au sud
@@ -98,16 +99,22 @@ public static class GreyboxCrypte
         grabLoupe.attachTransform = manche.transform;
         grabLoupe.movementType = XRBaseInteractable.MovementType.VelocityTracking;
         grabLoupe.throwOnDetach = false;
-        loupeGo.AddComponent<Loupe>().verre = verreGo.transform;
+        var loupe = loupeGo.AddComponent<Loupe>();
+        loupe.verre = verreGo.transform;
+        loupe.materiauImage = MatImageLoupe();
 
         // 3 signes à examiner sur le corps
         var enquete = cercueil.gameObject.AddComponent<EnqueteCorps>();
         enquete.signes = new[]
         {
-            Signe("Signe : bouche", cercueil, new Vector3(-0.7f, 0.9f, 1f), "vampire_signe_bouche", "Du sang à la bouche ?"),
-            Signe("Signe : ventre", cercueil, new Vector3(0f, 0.9f, 1f), "vampire_signe_ventre", "Le ventre est gonflé ?"),
-            Signe("Signe : mains", cercueil, new Vector3(0.35f, 0.88f, 0.8f), "vampire_signe_ongles", "Les ongles ont poussé ?"),
+            Signe("Signe : bouche", cercueil, new Vector3(-0.7f, 0.874f, 1f), "vampire_signe_bouche", "Du sang à la bouche ?"),
+            Signe("Signe : ventre", cercueil, new Vector3(0f, 0.874f, 1f), "vampire_signe_ventre", "Le ventre est gonflé ?"),
+            Signe("Signe : mains", cercueil, new Vector3(0.35f, 0.874f, 0.82f), "vampire_signe_ongles", "Les ongles ont poussé ?"),
         };
+        // Détails minuscules, visibles seulement à travers la loupe
+        DetailsSigne(enquete.signes[0], calqueLoupe, Mat("Detail_Sang", new Color(0.35f, 0.02f, 0.02f)), 7, new Vector3(0.012f, 0.001f, 0.009f), 0.03f, 31);
+        DetailsSigne(enquete.signes[1], calqueLoupe, Mat("Detail_Veines", new Color(0.25f, 0.12f, 0.3f)), 9, new Vector3(0.05f, 0.001f, 0.003f), 0.06f, 17);
+        DetailsSigne(enquete.signes[2], calqueLoupe, Mat("Detail_Ongles", new Color(0.75f, 0.7f, 0.55f)), 5, new Vector3(0.006f, 0.003f, 0.028f), 0.025f, 5);
 
         // 2. Registre sur pupitre, à l'ouest
         var registre = Groupe("2 Registre et lettres", root);
@@ -405,6 +412,62 @@ public static class GreyboxCrypte
         i.idCarnet = id;
         i.phrase = phrase;
         return i;
+    }
+
+    /// <summary>Petits morceaux posés sur le drap autour du signe, sur le calque de la loupe.</summary>
+    static void DetailsSigne(IndiceLoupe signe, int calque, Material m, int nombre, Vector3 taille, float etalement, int graine)
+    {
+        var etat = Random.state;
+        Random.InitState(graine);
+        var g = new GameObject("Détail (visible à la loupe)");
+        g.transform.SetParent(signe.transform, false);
+        for (int i = 0; i < nombre; i++)
+        {
+            var c = Cube("Morceau " + i, g.transform,
+                new Vector3(Random.Range(-etalement, etalement), 0, Random.Range(-etalement, etalement)) * 1f,
+                Vector3.Scale(taille, new Vector3(Random.Range(0.7f, 1.3f), 1, Random.Range(0.7f, 1.3f))), m, false);
+            c.transform.localRotation = Quaternion.Euler(0, Random.Range(0f, 180f), 0);
+            c.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+        }
+        Random.state = etat;
+        if (calque >= 0)
+            foreach (var t in g.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = calque;
+        signe.detail = g;
+        // Un peu lumineux pour rester lisible dans la crypte sombre
+        m.EnableKeyword("_EMISSION");
+        m.SetColor("_EmissionColor", m.GetColor("_BaseColor") * 0.6f);
+    }
+
+    static Material MatImageLoupe()
+    {
+        string path = $"{MatDir}/GB_ImageLoupe.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null)
+        {
+            m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            AssetDatabase.CreateAsset(m, path);
+        }
+        m.SetFloat("_Cull", 0f);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    /// <summary>Crée le calque s'il n'existe pas (Project Settings > Tags and Layers). Renvoie son numéro.</summary>
+    static int AssurerCalque(string nom, int place)
+    {
+        int existant = LayerMask.NameToLayer(nom);
+        if (existant >= 0) return existant;
+        var tm = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+        var layers = tm.FindProperty("layers");
+        var p = layers.GetArrayElementAtIndex(place);
+        if (!string.IsNullOrEmpty(p.stringValue))
+        {
+            Debug.LogWarning($"[Salle 3] Le calque {place} est déjà pris par « {p.stringValue} », pas de calque Loupe.");
+            return -1;
+        }
+        p.stringValue = nom;
+        tm.ApplyModifiedProperties();
+        return place;
     }
 
     static Transform Groupe(string nom, Transform parent)
