@@ -145,7 +145,34 @@ public static class GreyboxCrypte
         var zonePlatine = platine.AddComponent<SphereCollider>();
         zonePlatine.isTrigger = true;
         zonePlatine.radius = 0.07f;
-        platine.AddComponent<SocketMicroscope>();
+        var socket = platine.AddComponent<SocketMicroscope>();
+
+        // Oculaire (on y approche la tête) et molette de mise au point
+        var oculaire = new GameObject("Oculaire");
+        oculaire.transform.SetParent(labo, false);
+        oculaire.transform.position = new Vector3(1.25f, 1.22f, 0.25f);
+        var molette = new GameObject("Molette de mise au point");
+        molette.transform.SetParent(labo, false);
+        molette.transform.position = new Vector3(1.3f, 0.98f, 0.09f);
+        var colMolette = molette.AddComponent<SphereCollider>();
+        colMolette.radius = 0.05f;
+        var visuelMolette = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        visuelMolette.name = "Visuel molette";
+        Object.DestroyImmediate(visuelMolette.GetComponent<Collider>());
+        visuelMolette.transform.SetParent(molette.transform, false);
+        visuelMolette.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+        visuelMolette.transform.localScale = new Vector3(0.06f, 0.01f, 0.06f);
+        visuelMolette.GetComponent<Renderer>().sharedMaterial = interactif;
+        var pivotMolette = new GameObject("Rotation").transform;
+        pivotMolette.SetParent(molette.transform, false);
+        visuelMolette.transform.SetParent(pivotMolette, true);
+        molette.AddComponent<XRSimpleInteractable>();
+        var compMolette = molette.AddComponent<MoletteMiseAuPoint>();
+        compMolette.visuel = pivotMolette;
+        var vueMicro = labo.gameObject.AddComponent<VueMicroscope>();
+        vueMicro.platine = socket;
+        vueMicro.molette = compMolette;
+        vueMicro.oculaire = oculaire.transform;
         Cube("Flacon de colorant", labo, new Vector3(1.4f, 0.9f, -0.3f), new Vector3(0.06f, 0.14f, 0.06f), interactif);
         Cube("Journal de Koch", labo, new Vector3(1.2f, 0.835f, 0.6f), new Vector3(0.3f, 0.02f, 0.4f), interactif);
         var bougie = Cube("Bougie", labo, new Vector3(1.45f, 0.88f, 0.55f), new Vector3(0.04f, 0.12f, 0.04f), drap);
