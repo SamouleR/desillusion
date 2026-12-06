@@ -2,6 +2,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 /// <summary>
 /// Salle 3 : génère la greybox de la crypte (cubes gris + lumières) dans la scène Salle3_Vampire.
@@ -15,7 +16,7 @@ public static class GreyboxCrypte
     const string ScenePath = "Assets/Salle3_Vampire/Scenes/Salle3_Vampire.unity";
     const string MatDir = "Assets/Salle3_Vampire/Materiaux/Greybox";
 
-    static Material pierre, bois, interactif, reel, drap, verre;
+    static Material pierre, bois, interactif, reel, drap, verre, nuit;
 
     [MenuItem("Désillusion/Salle 3 : générer la greybox de la crypte")]
     static void Generer()
@@ -31,12 +32,13 @@ public static class GreyboxCrypte
 
         // Pièce : intérieur 3,2 x 3,2 m, hauteur 2,6 m, porte de 1 m au sud
         var murs = Groupe("Murs", root);
-        Cube("Sol pierre", murs, new Vector3(0, -0.05f, 0), new Vector3(3.6f, 0.1f, 3.6f), pierre, false);
+        Cube("Sol pierre", murs, new Vector3(0, -0.05f, 0), new Vector3(3.6f, 0.1f, 3.6f), pierre);
         Cube("Plafond", murs, new Vector3(0, 2.65f, 0), new Vector3(3.6f, 0.1f, 3.6f), pierre);
         Cube("Mur nord (bas)", murs, new Vector3(0, 0.75f, 1.7f), new Vector3(3.6f, 1.5f, 0.2f), pierre);
         Cube("Mur nord (gauche fenêtre)", murs, new Vector3(-1.1f, 2.05f, 1.7f), new Vector3(1.4f, 1.1f, 0.2f), pierre);
         Cube("Mur nord (droite fenêtre)", murs, new Vector3(1.1f, 2.05f, 1.7f), new Vector3(1.4f, 1.1f, 0.2f), pierre);
         Cube("Mur nord (haut)", murs, new Vector3(0, 2.5f, 1.7f), new Vector3(0.8f, 0.2f, 0.2f), pierre);
+        Cube("Ciel de nuit (fenêtre)", murs, new Vector3(0, 2.05f, 1.82f), new Vector3(0.8f, 0.7f, 0.02f), nuit, false);
         Cube("Mur ouest", murs, new Vector3(-1.7f, 1.3f, 0), new Vector3(0.2f, 2.6f, 3.6f), pierre);
         Cube("Mur est", murs, new Vector3(1.7f, 1.3f, 0), new Vector3(0.2f, 2.6f, 3.6f), pierre);
         Cube("Mur sud (gauche porte)", murs, new Vector3(-1.15f, 1.3f, -1.7f), new Vector3(1.3f, 2.6f, 0.2f), pierre);
@@ -92,6 +94,17 @@ public static class GreyboxCrypte
         // Lanterne : premier objet ramassé, au départ du joueur
         var lanterne = Cube("Lanterne (à ramasser)", root, new Vector3(0.35f, 0.12f, -0.45f), new Vector3(0.15f, 0.25f, 0.15f), interactif);
         Lumiere("Lumière lanterne", lanterne.transform, new Vector3(0, 0.4f, 0), new Color(1f, 0.7f, 0.35f), 1.2f, 4f);
+        var rb = lanterne.AddComponent<Rigidbody>();
+        rb.mass = 1.5f;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+        var prise = new GameObject("Prise (anse)").transform;
+        prise.SetParent(lanterne.transform, false);
+        prise.localPosition = new Vector3(0, 0.5f, 0);
+        var grab = lanterne.AddComponent<XRGrabInteractable>();
+        grab.attachTransform = prise;
+        grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+        grab.throwOnDetach = false;
+        grab.useDynamicAttach = false;
 
         // Brume et neige : simples repères pour plus tard
         Marqueur("Neige qui entre par la porte (particules)", root, new Vector3(0, 0.1f, -1.4f));
@@ -107,6 +120,14 @@ public static class GreyboxCrypte
             }
         RenderSettings.ambientMode = AmbientMode.Flat;
         RenderSettings.ambientLight = new Color(0.05f, 0.06f, 0.09f);
+        RenderSettings.skybox = null;
+        var joueurCam = GameObject.Find("Joueur VR");
+        if (joueurCam != null)
+            foreach (var cam in joueurCam.GetComponentsInChildren<Camera>(true))
+            {
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.02f, 0.03f, 0.06f);
+            }
 
         // Joueur au point de départ J
         var joueur = GameObject.Find("Joueur VR");
@@ -131,6 +152,9 @@ public static class GreyboxCrypte
         interactif = Mat("GB_Interactif", new Color(0.95f, 0.65f, 0.2f));
         reel = Mat("GB_Reel", new Color(0.2f, 0.85f, 0.85f));
         verre = Mat("GB_Verre", new Color(0.75f, 0.85f, 0.9f));
+        nuit = Mat("GB_CielNuit", new Color(0.04f, 0.07f, 0.16f));
+        nuit.EnableKeyword("_EMISSION");
+        nuit.SetColor("_EmissionColor", new Color(0.05f, 0.09f, 0.22f));
     }
 
     static Material Mat(string nom, Color c)
