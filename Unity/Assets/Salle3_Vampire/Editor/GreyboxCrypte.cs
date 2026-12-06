@@ -190,7 +190,7 @@ public static class GreyboxCrypte
         Cube("Flacon de colorant", labo, new Vector3(1.4f, 0.9f, -0.3f), new Vector3(0.06f, 0.14f, 0.06f), interactif);
         Cube("Journal de Koch", labo, new Vector3(1.2f, 0.835f, 0.6f), new Vector3(0.3f, 0.02f, 0.4f), interactif);
         var bougie = Cube("Bougie", labo, new Vector3(1.45f, 0.88f, 0.55f), new Vector3(0.04f, 0.12f, 0.04f), drap);
-        Lumiere("Lumière bougie", bougie.transform, new Vector3(0, 0.6f, 0), new Color(1f, 0.62f, 0.3f), 0.6f, 2.5f);
+        var lumBougie = Lumiere("Lumière bougie", bougie.transform, new Vector3(0, 0.6f, 0), new Color(1f, 0.62f, 0.3f), 0.6f, 2.5f);
 
         // Fin de l'enquête : la table de labo s'éclaire
         var spot = new GameObject("Lumière labo (fin d'enquête)");
@@ -202,6 +202,21 @@ public static class GreyboxCrypte
         ls.color = new Color(1f, 0.85f, 0.6f); ls.shadows = LightShadows.None;
         var enqueteCrypte = root.gameObject.AddComponent<EnqueteCrypte>();
         enqueteCrypte.aActiver = spot;
+
+        // 1bis. Illusion : silhouette du coin de l'œil, drap qui respire, bougie qui vacille
+        var illusion = cercueil.gameObject.AddComponent<IllusionCrypte>();
+        illusion.silhouette = silhouette.GetComponent<Renderer>();
+        illusion.drap = corpsDrap.transform;
+        illusion.bougie = lumBougie;
+        var points = new[] { new Vector3(0, 1.25f, 1.45f), new Vector3(1.3f, 1.2f, 1.35f), new Vector3(-1.2f, 1.2f, -0.6f), new Vector3(0.9f, 1.2f, -1.2f) };
+        illusion.apparitions = new Transform[points.Length];
+        for (int i = 0; i < points.Length; i++)
+        {
+            var a = new GameObject("[repère] Apparition silhouette " + (i + 1)).transform;
+            a.SetParent(cercueil, false);
+            a.position = points[i];
+            illusion.apparitions[i] = a;
+        }
 
         // 5. Tableau des signes : poser chaque carte d'explication sur le bon signe
         var tableau = Groupe("5 Tableau des signes (3 cartes)", root);
@@ -417,7 +432,7 @@ public static class GreyboxCrypte
         go.transform.localPosition = pos;
     }
 
-    static void Lumiere(string nom, Transform parent, Vector3 posLocale, Color c, float intensite, float portee)
+    static Light Lumiere(string nom, Transform parent, Vector3 posLocale, Color c, float intensite, float portee)
     {
         var go = new GameObject(nom);
         go.transform.SetParent(parent, false);
@@ -428,5 +443,6 @@ public static class GreyboxCrypte
         l.intensity = intensite;
         l.range = portee;
         l.shadows = LightShadows.None;
+        return l;
     }
 }
