@@ -57,8 +57,43 @@ public static class GreyboxCrypte
         Cube("Corps sous drap", cercueil, new Vector3(0, 0.8f, 1f), new Vector3(1.6f, 0.14f, 0.42f), drap);
         Cube("Couvercle appuyé", cercueil, new Vector3(1.05f, 1f, 1.45f), new Vector3(0.65f, 1.9f, 0.06f), bois)
             .transform.rotation = Quaternion.Euler(-12f, 0, 0);
-        Cube("Sacoche du médecin (loupe)", cercueil, new Vector3(-0.75f, 0.12f, 0.55f), new Vector3(0.35f, 0.24f, 0.2f), interactif);
+        Cube("Sacoche du médecin (loupe)", cercueil, new Vector3(-0.45f, 0.12f, 0.35f), new Vector3(0.35f, 0.24f, 0.2f), interactif);
         Marqueur("Point d'apparition de la silhouette", cercueil, new Vector3(0, 1.4f, 1.45f));
+
+        // Loupe posée sur la sacoche, attrapable
+        var loupeGo = new GameObject("Loupe (attrapable)");
+        loupeGo.transform.SetParent(cercueil, false);
+        loupeGo.transform.localPosition = new Vector3(-0.45f, 0.27f, 0.35f);
+        loupeGo.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+        var manche = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        manche.name = "Manche";
+        manche.transform.SetParent(loupeGo.transform, false);
+        manche.transform.localScale = new Vector3(0.025f, 0.06f, 0.025f);
+        manche.GetComponent<Renderer>().sharedMaterial = bois;
+        var verreGo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        verreGo.name = "Verre";
+        verreGo.transform.SetParent(loupeGo.transform, false);
+        verreGo.transform.localPosition = new Vector3(0, 0.1f, 0);
+        verreGo.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+        verreGo.transform.localScale = new Vector3(0.09f, 0.005f, 0.09f);
+        verreGo.GetComponent<Renderer>().sharedMaterial = interactif;
+        var rbLoupe = loupeGo.AddComponent<Rigidbody>();
+        rbLoupe.mass = 0.3f;
+        rbLoupe.interpolation = RigidbodyInterpolation.Interpolate;
+        var grabLoupe = loupeGo.AddComponent<XRGrabInteractable>();
+        grabLoupe.attachTransform = manche.transform;
+        grabLoupe.movementType = XRBaseInteractable.MovementType.VelocityTracking;
+        grabLoupe.throwOnDetach = false;
+        loupeGo.AddComponent<Loupe>().verre = verreGo.transform;
+
+        // 3 signes à examiner sur le corps
+        var enquete = cercueil.gameObject.AddComponent<EnqueteCorps>();
+        enquete.signes = new[]
+        {
+            Signe("Signe : bouche", cercueil, new Vector3(-0.7f, 0.9f, 1f), "vampire_signe_bouche", "Du sang à la bouche ?"),
+            Signe("Signe : ventre", cercueil, new Vector3(0f, 0.9f, 1f), "vampire_signe_ventre", "Le ventre est gonflé ?"),
+            Signe("Signe : mains", cercueil, new Vector3(0.35f, 0.88f, 0.8f), "vampire_signe_ongles", "Les ongles ont poussé ?"),
+        };
 
         // 2. Registre sur pupitre, à l'ouest
         var registre = Groupe("2 Registre et lettres", root);
@@ -92,19 +127,35 @@ public static class GreyboxCrypte
             Cube("Emplacement carte " + (i + 1), tableau, new Vector3(-1.54f, 1.6f - i * 0.22f, 1.05f), new Vector3(0.02f, 0.16f, 0.6f), interactif);
 
         // Lanterne : premier objet ramassé, au départ du joueur
-        var lanterne = Cube("Lanterne (à ramasser)", root, new Vector3(0.35f, 0.12f, -0.45f), new Vector3(0.15f, 0.25f, 0.15f), interactif);
-        Lumiere("Lumière lanterne", lanterne.transform, new Vector3(0, 0.4f, 0), new Color(1f, 0.7f, 0.35f), 1.2f, 4f);
+        // Lanterne : premier objet ramassé, au départ du joueur. Le corps se balance sous l'anse.
+        var lanterne = new GameObject("Lanterne (à ramasser)");
+        lanterne.transform.SetParent(root, false);
+        lanterne.transform.localPosition = new Vector3(0.35f, 0f, -0.45f);
+        var boite = lanterne.AddComponent<BoxCollider>();
+        boite.size = new Vector3(0.15f, 0.3f, 0.15f);
+        boite.center = new Vector3(0, 0.15f, 0);
+        var pivotLanterne = new GameObject("Pivot (anse)").transform;
+        pivotLanterne.SetParent(lanterne.transform, false);
+        pivotLanterne.localPosition = new Vector3(0, 0.3f, 0);
+        var corpsLanterne = Cube("Corps", pivotLanterne, new Vector3(0, -0.16f, 0), new Vector3(0.15f, 0.25f, 0.15f), interactif, false);
+        Cube("Anse", pivotLanterne, new Vector3(0, -0.015f, 0), new Vector3(0.1f, 0.03f, 0.02f), bois, false);
+        var lumLanterne = new GameObject("Lumière lanterne");
+        lumLanterne.transform.SetParent(corpsLanterne.transform.parent, false);
+        lumLanterne.transform.localPosition = new Vector3(0, -0.15f, 0);
+        var ll = lumLanterne.AddComponent<Light>();
+        ll.type = LightType.Point; ll.color = new Color(1f, 0.7f, 0.35f); ll.intensity = 1.2f; ll.range = 4f; ll.shadows = LightShadows.None;
         var rb = lanterne.AddComponent<Rigidbody>();
         rb.mass = 1.5f;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         var prise = new GameObject("Prise (anse)").transform;
         prise.SetParent(lanterne.transform, false);
-        prise.localPosition = new Vector3(0, 0.5f, 0);
+        prise.localPosition = new Vector3(0, 0.3f, 0);
         var grab = lanterne.AddComponent<XRGrabInteractable>();
         grab.attachTransform = prise;
-        grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+        grab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
         grab.throwOnDetach = false;
         grab.useDynamicAttach = false;
+        lanterne.AddComponent<BalancementLanterne>().pivot = pivotLanterne;
 
         // Brume et neige : simples repères pour plus tard
         Marqueur("Neige qui entre par la porte (particules)", root, new Vector3(0, 0.1f, -1.4f));
@@ -132,6 +183,7 @@ public static class GreyboxCrypte
         // Joueur au point de départ J
         var joueur = GameObject.Find("Joueur VR");
         if (joueur != null) joueur.transform.position = new Vector3(0, 0, -0.6f);
+        if (joueur != null && joueur.GetComponent<ReglagesJoueur>() == null) joueur.AddComponent<ReglagesJoueur>();
 
         // Portail près de la porte pour les tests (la vraie sortie se fera par la vue du microscope)
         var portail = Object.FindFirstObjectByType<PortailSalle>();
@@ -171,6 +223,17 @@ public static class GreyboxCrypte
         m.SetColor("_Color", c);
         EditorUtility.SetDirty(m);
         return m;
+    }
+
+    static IndiceLoupe Signe(string nom, Transform parent, Vector3 pos, string id, string phrase)
+    {
+        var go = new GameObject(nom);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = pos;
+        var i = go.AddComponent<IndiceLoupe>();
+        i.idCarnet = id;
+        i.phrase = phrase;
+        return i;
     }
 
     static Transform Groupe(string nom, Transform parent)
