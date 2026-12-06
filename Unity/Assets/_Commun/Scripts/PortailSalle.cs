@@ -1,11 +1,14 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 /// <summary>
 /// Portail de fin de salle : quand la tête du joueur entre dans le cercle,
-/// la scène suivante est chargée. Fermé par défaut : la salle l'ouvre
-/// quand l'énigme est résolue (Salle.Terminer()).
-/// La scène suivante doit être dans File > Build Profiles > Scene List.
+/// la scène suivante est chargée. Fermé (gris) par défaut, il devient cyan
+/// quand la salle l'ouvre (Salle.Terminer()).
+/// En test : F5 termine la salle (script Salle), F6 traverse le portail s'il est ouvert.
 /// </summary>
 public class PortailSalle : MonoBehaviour
 {
@@ -22,32 +25,59 @@ public class PortailSalle : MonoBehaviour
 
     public bool Ouvert { get; private set; }
     bool enChargement;
+    Renderer rend;
+    MaterialPropertyBlock bloc;
+
+    static readonly Color Ferme = new Color(0.35f, 0.35f, 0.35f);
+    static readonly Color Ouverte = new Color(0.2f, 0.9f, 1f);
 
     void Awake()
     {
+        rend = GetComponent<Renderer>();
+        bloc = new MaterialPropertyBlock();
         Ouvert = ouvertAuDepart;
-        if (visuelOuvert != null) visuelOuvert.SetActive(Ouvert);
+        MettreAJourVisuel();
     }
 
     public void Ouvrir()
     {
         Ouvert = true;
-        if (visuelOuvert != null) visuelOuvert.SetActive(true);
+        MettreAJourVisuel();
+    }
+
+    void MettreAJourVisuel()
+    {
+        if (visuelOuvert != null) visuelOuvert.SetActive(Ouvert);
+        if (rend == null) return;
+        rend.GetPropertyBlock(bloc);
+        bloc.SetColor("_BaseColor", Ouvert ? Ouverte : Ferme);
+        bloc.SetColor("_Color", Ouvert ? Ouverte : Ferme);
+        rend.SetPropertyBlock(bloc);
     }
 
     void Update()
     {
-        if (!Ouvert || enChargement || Camera.main == null || string.IsNullOrEmpty(sceneSuivante)) return;
+        if (!Ouvert || enChargement || string.IsNullOrEmpty(sceneSuivante)) return;
 
+#if (UNITY_EDITOR || DEVELOPMENT_BUILD) && ENABLE_INPUT_SYSTEM
+        if (Keyboard.current != null && Keyboard.current.f6Key.wasPressedThisFrame)
+        {
+            Charger();
+            return;
+        }
+#endif
+        if (Camera.main == null) return;
         Vector3 tete = Camera.main.transform.position;
         Vector3 centre = transform.position;
         tete.y = centre.y = 0f;
+        if (Vector3.Distance(tete, centre) <= rayon) Charger();
+    }
 
-        if (Vector3.Distance(tete, centre) <= rayon)
-        {
-            enChargement = true;
-            SceneManager.LoadScene(sceneSuivante);
-        }
+    void Charger()
+    {
+        enChargement = true;
+        Debug.Log($"[Portail] Chargement de {sceneSuivante}");
+        SceneManager.LoadScene(sceneSuivante);
     }
 
     void OnDrawGizmos()
