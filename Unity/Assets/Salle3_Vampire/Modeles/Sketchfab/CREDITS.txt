@@ -1,0 +1,11 @@
+Modèles 3D de la salle 3, licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Textures réduites en 1024 px et converties pour URP. Modèles non modifiés.
+
+- Loupe : "Magnifying glass, Victorian, wooden handle" par risteralline
+  https://sketchfab.com/3d-models/aa27d07ebf114ecbaebff69e3ba888ad
+- Lanterne : "Rusty Old Oil Lantern" par chrisg4919
+  https://sketchfab.com/3d-models/de28cba29f58414c914298f648da90bf
+- Registre : "Book Open" par FlukierJupiter
+  https://sketchfab.com/3d-models/bcc69dacd1bc4eadaf4b9fc0d6e2430b
+- Thermomètre : "Thermomètre train CIWL" par ElyHADDAD29
+  https://sketchfab.com/3d-models/12f8507c2eae4ce6a73b322a78a2c0c6

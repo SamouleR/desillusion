@@ -386,6 +386,7 @@ public static class GreyboxCrypte
         sonVent.maxDistance = 8f;
 
         HabillageCrypte.Appliquer(root);
+        ModelesSketchfab.Appliquer(root);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         Debug.Log("[Salle 3] Greybox de la crypte générée.");
