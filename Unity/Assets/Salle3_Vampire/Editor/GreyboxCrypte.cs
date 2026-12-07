@@ -51,8 +51,6 @@ public static class GreyboxCrypte
         Cube("Mur sud (gauche porte)", murs, new Vector3(-1.15f, 1.3f, -1.7f), new Vector3(1.3f, 2.6f, 0.2f), pierre);
         Cube("Mur sud (droite porte)", murs, new Vector3(1.15f, 1.3f, -1.7f), new Vector3(1.3f, 2.6f, 0.2f), pierre);
         Cube("Mur sud (linteau)", murs, new Vector3(0, 2.4f, -1.7f), new Vector3(1f, 0.4f, 0.2f), pierre);
-        Cube("Croix (relief)", murs, new Vector3(0.75f, 1.9f, 1.58f), new Vector3(0.08f, 0.45f, 0.04f), pierre);
-        Cube("Croix (barre)", murs, new Vector3(0.75f, 2f, 1.58f), new Vector3(0.28f, 0.08f, 0.04f), pierre);
         Cube("Porte entrouverte", murs, new Vector3(-0.35f, 1.1f, -1.95f), new Vector3(0.9f, 2.2f, 0.06f), bois)
             .transform.rotation = Quaternion.Euler(0, -35f, 0);
 

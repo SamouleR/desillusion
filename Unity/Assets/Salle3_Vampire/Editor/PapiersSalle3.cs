@@ -64,8 +64,17 @@ public static class PapiersSalle3
         var cadre = Materiau("Cadre", new Color(0.23f, 0.205f, 0.16f), 0.22f);
         Primitive("Pierre de support", plaque, PrimitiveType.Cube, Vector3.forward * 0.009f,
             new Vector3(0.483f, 0.25f, 0.035f), cadre);
+
+        // Le motif gravé garde un contraste minimum dans le noir, sans éclairer le mur.
+        var gravure = Materiau("Plaque", Color.white, 0.23f, "Plaque");
+        gravure.SetTexture("_EmissionMap", gravure.GetTexture("_BaseMap"));
+        gravure.SetColor("_EmissionColor", new Color(0.25f, 0.23f, 0.19f));
+        // URP conserve l'émission avec ce drapeau. Le quad n'est pas marqué Contribute GI.
+        gravure.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+        gravure.EnableKeyword("_EMISSION");
+        EditorUtility.SetDirty(gravure);
         Primitive("Face gravée", plaque, PrimitiveType.Quad, Vector3.back * 0.01f,
-            new Vector3(0.467f, 0.234f, 1f), Materiau("Plaque", Color.white, 0.23f, "Plaque"));
+            new Vector3(0.467f, 0.234f, 1f), gravure);
 
         var metal = Materiau("Fixations", new Color(0.38f, 0.30f, 0.19f), 0.42f);
         foreach (float x in new[] { -0.202f, 0.202f })

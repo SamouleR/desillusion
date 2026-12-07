@@ -62,7 +62,7 @@ public static class CapturesDossier
         {
             Vector3 cible = plaque.transform.position;
             Prendre(dossier, "18_plaque_de_mercy", cible + new Vector3(0.16f, 0.17f, -0.75f),
-                cible, 32f, false, intensiteLumiere: 1.25f);
+                cible, 32f, false, lumiereJoueur: false);
         }
         var fiche = GameObject.Find("Fiche du prélèvement d’Edwin Brown");
         if (fiche != null)
