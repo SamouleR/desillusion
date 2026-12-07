@@ -17,10 +17,7 @@ public static class CapturesDossier
         string dossier = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Captures", "Dossier");
         Directory.CreateDirectory(dossier);
 
-        // La silhouette n'est jolie qu'en mouvement (fondu) : on la cache. Les particules sont pré-simulées.
-        var sil = GameObject.Find("Silhouette du vampire (brume)");
-        var silR = sil != null ? sil.GetComponent<Renderer>() : null;
-        if (silR != null) silR.enabled = false;
+        // Les particules sont pré-simulées.
         var particules = Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None);
         foreach (var ps in particules) ps.Simulate(8f, true, true);
 
@@ -97,7 +94,25 @@ public static class CapturesDossier
         Prendre(dossier, "10_fenetre_et_lune_sans_torche", new Vector3(0.3f, 1.6f, -0.9f), new Vector3(0f, 1.3f, 1.4f), 75f, false, false);
         Prendre(dossier, "11_fenetre_gros_plan", new Vector3(0.15f, 1.55f, 0.6f), new Vector3(0f, 1.85f, 1.7f), 60f, false, false);
 
-        if (silR != null) silR.enabled = true;
+        var illusion = Object.FindFirstObjectByType<IllusionCrypte>();
+        if (illusion != null && illusion.esprit != null)
+        {
+            try
+            {
+                illusion.esprit.enabled = true;
+                illusion.AppliquerPose(false, 1.65f);
+                Prendre(dossier, "20_esprit_sous_la_fenetre", new Vector3(0.13f, 1.55f, -0.23f),
+                    new Vector3(0.06f, 1.22f, 1.32f), 48f, false, intensiteLumiere: 0.39f);
+                illusion.AppliquerPose(true, 2.45f);
+                Prendre(dossier, "21_adieu_au_cercueil", new Vector3(-0.19f, 1.57f, 0.04f),
+                    new Vector3(-0.74f, 1.27f, 1.25f), 50f, false, intensiteLumiere: 0.34f);
+            }
+            finally
+            {
+                illusion.esprit.enabled = false;
+                illusion.AppliquerPose(false, 0f);
+            }
+        }
         foreach (var ps in particules) ps.Clear(true);
         Debug.Log("[Salle 3] Captures du dossier dans " + dossier);
     }

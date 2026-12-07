@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// Phases 4 et sortie de la salle 3.
 /// - Quand les bacilles ont été vus : les cartes d'explication apparaissent.
-/// - Quand les 3 cartes sont justes : la silhouette du vampire se dissout, le corps devient une planche,
+/// - Quand les 3 cartes sont justes : l'esprit se dissout, le corps devient une planche,
 ///   la voix du père change (texte pour l'instant), la salle est terminée.
 /// - Puis des particules bleues entourent le joueur et la salle 4 se charge.
 /// </summary>
@@ -14,7 +14,7 @@ public class RevelationCrypte : MonoBehaviour
 {
     public GameObject cartes;
     public SocketCarte[] emplacements;
-    public Renderer silhouette;
+    public IllusionCrypte illusion;
     public Renderer corps;
     public Color couleurPlanche = new Color(0.93f, 0.88f, 0.75f);
     public Transform positionPhrase;
@@ -59,19 +59,7 @@ public class RevelationCrypte : MonoBehaviour
         Debug.Log("[Salle 3] Révélation : ce n'est pas un vampire, c'est la tuberculose.");
         Carnet.Ajouter("vampire_revelation");
 
-        // la silhouette se dissout
-        if (silhouette != null)
-        {
-            var m = silhouette.material;
-            Color c = m.color;
-            for (float t = 0; t < 2f; t += Time.deltaTime)
-            {
-                m.color = new Color(c.r, c.g, c.b, Mathf.Lerp(c.a, 0f, t / 2f));
-                silhouette.transform.localScale *= 1f + Time.deltaTime * 0.3f;
-                yield return null;
-            }
-            silhouette.gameObject.SetActive(false);
-        }
+        if (illusion != null) yield return illusion.Dissoudre();
 
         // le corps devient une planche anatomique (greybox : changement de couleur)
         if (corps != null)

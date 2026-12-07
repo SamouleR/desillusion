@@ -27,6 +27,7 @@ Textures réduites en 1024 px et converties pour URP. Adaptations de géométrie
 - Mercy Brown : "Victorian Woman dress 3d model" par abauerenator
   https://sketchfab.com/3d-models/victorian-woman-dress-3d-model-36195b0dbc59401aab9c30439055eded
   Modèle couché, avant-bras rabattu, robe ajustée à la cuve et maillage simplifié pour le Quest.
+  Version debout rescalée et simplifiée pour les apparitions, avec un matériau spectral original.
 - Corps sous linceul : "Dead body" par Mehdi Shahsavan (ahmagh2e)
   https://sketchfab.com/3d-models/dead-body-a44e1e2504e2449d8e46629dc03b1c9a
   Linceul ajusté à la cuve, textures adaptées à URP et volume de collision fermé.

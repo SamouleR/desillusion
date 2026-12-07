@@ -1,143 +1,141 @@
+using System.Collections;
 using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
-/// <summary>
-/// Phase 1 de la salle 3 : l'illusion. Tout est suggéré, rien n'est montré.
-/// - La silhouette du vampire n'existe que du coin de l'œil : dès qu'on la regarde, elle s'efface,
-///   puis réapparaît ailleurs quand on détourne le regard.
-/// - Le drap se soulève comme une respiration, avec un râle et une vibration des manettes.
-/// - La bougie vacille.
-/// L'illusion s'arrête à la révélation.
-/// </summary>
+/// <summary>Joue les deux apparitions aux moments où l’enquête change de sens.</summary>
 public class IllusionCrypte : MonoBehaviour
 {
-    [Header("Silhouette")]
-    public Renderer silhouette;
-    public Transform[] apparitions;
+    public Transform ancrageEsprit;
+    public MeshRenderer esprit;
+    public AudioSource froissement;
     public VueMicroscope microscope;
-    [Tooltip("Angle (degrés) entre le regard et la silhouette pour qu'elle s'efface")] public float angleRegard = 14f;
-    public float alphaMax = 0.3f;
-    public Vector2 delaiReapparition = new Vector2(3f, 7f);
-
-    [Header("Corps")]
-    public Transform drap;
-    public float gonflement = 0.9f;
-    public float soulevement = 0.45f;
-    public Vector2 delaiRale = new Vector2(8f, 14f);
-    public AudioSource sonRale;
-
-    [Header("Bougie")]
     public Light bougie;
+    [Tooltip("Décoche cette option pour des apparitions immobiles avec les mêmes fondus.")]
+    public bool glissement = true;
 
-    float alpha;
-    float prochaineApparition;
-    bool visible = true;
-    float prochainRale;
-    float rale;              // 0..1 pendant un râle
-    Vector3 echelleDrap, posDrap;
+    static readonly Vector3 Fenetre = new Vector3(0.25f, 0.20f, 1.385f);
+    static readonly Vector3 TeteCercueil = new Vector3(-0.88f, 0.15f, 1.35f);
+    static readonly int Opacite = Shader.PropertyToID("_Opacite");
+    static readonly int Dissolution = Shader.PropertyToID("_Dissolution");
+
+    MaterialPropertyBlock propriete;
+    Coroutine premiere;
+    bool corpsExamine;
+    bool conclu;
     float intensiteBougie;
-    Material matSil;
-    bool active = true;
 
-    void Start()
+    void Awake()
     {
-        if (silhouette != null) matSil = silhouette.material;
-        alpha = alphaMax;
-        if (drap != null) { echelleDrap = drap.localScale; posDrap = drap.localPosition; }
+        propriete = new MaterialPropertyBlock();
+        if (esprit != null) esprit.enabled = false;
         if (bougie != null) intensiteBougie = bougie.intensity;
-        prochainRale = Time.time + 4f;
     }
 
     void OnEnable() => Carnet.EntreeAjoutee += SurCarnet;
-    void OnDisable() => Carnet.EntreeAjoutee -= SurCarnet;
+
+    void OnDisable()
+    {
+        Carnet.EntreeAjoutee -= SurCarnet;
+        ArreterPremiere();
+        if (bougie != null) bougie.intensity = intensiteBougie;
+    }
 
     void SurCarnet(string id)
     {
-        if (id != "vampire_revelation") return;
-        active = false;
-        if (matSil != null) SetAlpha(alphaMax);   // la révélation fait sa propre dissolution
-        if (silhouette != null) silhouette.gameObject.SetActive(true);
-        if (drap != null) { drap.localScale = echelleDrap; drap.localPosition = posDrap; }
+        if (id != "vampire_corps_examine" || corpsExamine || conclu || esprit == null) return;
+        corpsExamine = true;
+        premiere = StartCoroutine(Jouer(false));
     }
 
     void Update()
     {
         if (bougie != null)
             bougie.intensity = intensiteBougie * (0.8f + 0.25f * Mathf.PerlinNoise(Time.time * 6f, 0f));
-        if (!active) return;
-        MettreAJourSilhouette();
-        MettreAJourDrap();
     }
 
-    void MettreAJourSilhouette()
+    public IEnumerator Dissoudre()
     {
-        var cam = Camera.main;
-        if (cam == null || matSil == null) return;
-
-        if (microscope != null && microscope.ObservationEnCours)
-        {
-            visible = false;
-            alpha = 0f;
-            prochaineApparition = Time.time + delaiReapparition.x;
-            SetAlpha(0f);
-            return;
-        }
-
-        Vector3 vers = silhouette.transform.position - cam.transform.position;
-        bool regardee = Vector3.Angle(cam.transform.forward, vers) < angleRegard;
-
-        if (visible && regardee)
-        {
-            visible = false;
-            prochaineApparition = Time.time + Random.Range(delaiReapparition.x, delaiReapparition.y);
-        }
-
-        if (!visible && !regardee && Time.time >= prochaineApparition && alpha <= 0.01f)
-        {
-            // réapparaît à un autre endroit, hors du regard
-            if (apparitions != null && apparitions.Length > 0)
-            {
-                for (int essai = 0; essai < 5; essai++)
-                {
-                    var p = apparitions[Random.Range(0, apparitions.Length)];
-                    if (Vector3.Angle(cam.transform.forward, p.position - cam.transform.position) > 40f)
-                    {
-                        silhouette.transform.position = p.position;
-                        break;
-                    }
-                }
-            }
-            visible = true;
-        }
-
-        float cible = visible ? alphaMax : 0f;
-        float vitesse = visible ? 0.15f : 1.5f;           // apparaît lentement, s'efface vite
-        alpha = Mathf.MoveTowards(alpha, cible, vitesse * Time.deltaTime);
-        SetAlpha(alpha);
-        silhouette.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(-vers, Vector3.up));
+        if (conclu) yield break;
+        conclu = true;
+        ArreterPremiere();
+        if (esprit != null) yield return Jouer(true);
     }
 
-    void MettreAJourDrap()
+    void ArreterPremiere()
     {
-        if (drap == null) return;
-        if (Time.time >= prochainRale)
-        {
-            prochainRale = Time.time + Random.Range(delaiRale.x, delaiRale.y);
-            rale = 1f;
-            if (sonRale != null) sonRale.Play();
-            foreach (var m in FindObjectsByType<XRBaseInputInteractor>(FindObjectsSortMode.None))
-                m.SendHapticImpulse(0.35f, 0.6f);
-            Debug.Log("[Salle 3] Râle du corps");
-        }
-        rale = Mathf.MoveTowards(rale, 0f, Time.deltaTime / 2.5f);
-        float souffle = Mathf.Sin((1f - rale) * Mathf.PI) * rale;   // monte puis redescend
-        drap.localScale = new Vector3(echelleDrap.x, echelleDrap.y * (1f + souffle * gonflement), echelleDrap.z);
-        drap.localPosition = posDrap + Vector3.up * (souffle * echelleDrap.y * soulevement);
+        if (premiere != null) StopCoroutine(premiere);
+        premiere = null;
+        if (esprit != null) esprit.enabled = false;
+        if (froissement != null) froissement.Stop();
     }
 
-    void SetAlpha(float a)
+    IEnumerator Jouer(bool finale)
     {
-        var c = matSil.color;
-        matSil.color = new Color(c.r, c.g, c.b, a);
+        float debut = Time.time;
+        // La première scène laisse le dernier indice de la loupe apparaître avant de demander le regard.
+        if (!finale)
+        {
+            yield return new WaitForSeconds(0.65f);
+            while (DansLeMicroscope() && Time.time - debut < 6f) yield return null;
+            if (DansLeMicroscope()) { premiere = null; yield break; }
+        }
+
+        Vector3 ancrage = finale ? TeteCercueil : Fenetre;
+        AppliquerPose(finale, 0f);
+        if (froissement != null)
+        {
+            froissement.transform.localPosition = ancrage + Vector3.up * 1.18f;
+            froissement.pitch = finale ? 0.82f : 1f;
+            froissement.volume = finale ? 0.25f : 0.38f;
+            froissement.Play();
+        }
+
+        // Le son vient du lieu de l’apparition. Le joueur a le temps de s’y tourner librement.
+        debut = Time.time;
+        float attenteMax = finale ? 2.2f : 3.8f;
+        while (Time.time - debut < attenteMax && (Time.time - debut < 0.35f || !DansLeChamp(ancrage)))
+            yield return null;
+
+        debut = Time.time;
+        esprit.enabled = true;
+        Debug.Log(finale ? "[Salle 3] Esprit : adieu près du cercueil." : "[Salle 3] Esprit : présence sous la fenêtre.");
+        while (Time.time - debut < Duree(finale) && (finale || !DansLeMicroscope()))
+        {
+            AppliquerPose(finale, Time.time - debut);
+            yield return null;
+        }
+        esprit.enabled = false;
+        if (!finale) premiere = null;
+    }
+
+    bool DansLeMicroscope() => microscope != null && microscope.ObservationEnCours;
+
+    bool DansLeChamp(Vector3 ancrage)
+    {
+        var camera = Camera.main;
+        if (camera == null) return false;
+        Vector3 point = camera.WorldToViewportPoint(transform.TransformPoint(ancrage + Vector3.up * 1.2f));
+        return point.z > 0.2f && point.x > 0.05f && point.x < 0.95f && point.y > 0.12f && point.y < 0.93f;
+    }
+
+    static float Duree(bool finale) => finale ? 3.7f : 4.1f;
+
+    /// <summary>Échantillonne la pose et le fondu, en jeu et pour les captures de la salle.</summary>
+    public void AppliquerPose(bool finale, float secondes)
+    {
+        if (esprit == null) return;
+        float duree = Duree(finale);
+        float t = Mathf.Clamp01(secondes / duree);
+        float arrivee = 1f - Mathf.Pow(1f - Mathf.Clamp01(secondes / (finale ? 0.82f : 1.05f)), 3f);
+        float depart = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(duree - (finale ? 1.75f : 1.18f), duree, secondes));
+        float avance = glissement ? Mathf.SmoothStep(0f, 1f, t) : 0f;
+        Vector3 ancrage = finale ? TeteCercueil : Fenetre;
+        Vector3 deplacement = finale ? new Vector3(0.12f, 0.065f, 0.015f) : new Vector3(-0.47f, 0.025f, -0.035f);
+        ancrageEsprit.localPosition = ancrage + deplacement * avance;
+        ancrageEsprit.localRotation = Quaternion.Euler(0f, finale ? 148f + avance * 16f : 113f + avance * 46f, 0f);
+
+        propriete ??= new MaterialPropertyBlock();
+        propriete.SetFloat(Opacite, (finale ? 0.95f : 0.85f) * arrivee * (1f - depart));
+        propriete.SetFloat(Dissolution, 0.76f * (1f - arrivee) + 1.04f * depart);
+        esprit.SetPropertyBlock(propriete);
     }
 }

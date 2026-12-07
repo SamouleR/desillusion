@@ -24,7 +24,7 @@ public static class GreyboxCrypte
         var modeleCorps = CorpsSalle3.Charger(out var collisionCorps);
         var modeleMicroscope = MicroscopeSalle3.Charger();
         if (modeleCorps == null || modeleMicroscope == null || !PetitsObjetsSalle3.SourcesDisponibles() ||
-            !PapiersSalle3.SourcesDisponibles() ||
+            !PapiersSalle3.SourcesDisponibles() || !EspritSalle3.SourcesDisponibles() ||
             !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         var scene = EditorSceneManager.OpenScene(ScenePath);
 
@@ -66,22 +66,6 @@ public static class GreyboxCrypte
         var renduCorps = CorpsSalle3.Poser(modeleCorps, collisionCorps, corps);
         Cube("Couvercle appuyé", cercueil, new Vector3(1.05f, 1f, 1.45f), new Vector3(0.65f, 1.9f, 0.06f), bois)
             .transform.rotation = Quaternion.Euler(-12f, 0, 0);
-        // Silhouette du vampire (provisoire : forme translucide derrière le cercueil)
-        var silhouette = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        silhouette.name = "Silhouette du vampire (brume)";
-        Object.DestroyImmediate(silhouette.GetComponent<Collider>());
-        silhouette.transform.SetParent(cercueil, false);
-        silhouette.transform.localPosition = new Vector3(0, 1.25f, 1.45f);
-        silhouette.transform.localScale = new Vector3(0.45f, 0.75f, 0.25f);
-        var matSil = AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}/GB_Silhouette.mat");
-        if (matSil == null)
-        {
-            matSil = new Material(Shader.Find("Sprites/Default"));
-            AssetDatabase.CreateAsset(matSil, $"{MatDir}/GB_Silhouette.mat");
-        }
-        matSil.color = new Color(0.6f, 0.7f, 0.9f, 0.3f);
-        silhouette.GetComponent<Renderer>().sharedMaterial = matSil;
-
         // Loupe posée à côté de la sacoche, attrapable
         var loupeGo = new GameObject("Loupe (attrapable)");
         loupeGo.transform.SetParent(cercueil, false);
@@ -183,20 +167,7 @@ public static class GreyboxCrypte
         var enqueteCrypte = root.gameObject.AddComponent<EnqueteCrypte>();
         enqueteCrypte.aActiver = spot;
 
-        // 1bis. Illusion : la silhouette et la bougie restent actives pendant l'essai du corps immobile.
-        var illusion = cercueil.gameObject.AddComponent<IllusionCrypte>();
-        illusion.silhouette = silhouette.GetComponent<Renderer>();
-        illusion.microscope = vueMicro;
-        illusion.bougie = lumBougie;
-        var points = new[] { new Vector3(0, 1.25f, 1.45f), new Vector3(1.3f, 1.2f, 1.35f), new Vector3(-1.2f, 1.2f, -0.6f), new Vector3(0.9f, 1.2f, -1.2f) };
-        illusion.apparitions = new Transform[points.Length];
-        for (int i = 0; i < points.Length; i++)
-        {
-            var a = new GameObject("[repère] Apparition silhouette " + (i + 1)).transform;
-            a.SetParent(cercueil, false);
-            a.position = points[i];
-            illusion.apparitions[i] = a;
-        }
+        var illusion = EspritSalle3.Poser(cercueil, lumBougie, vueMicro);
 
         // 5. Tableau des signes : poser chaque carte d'explication sur le bon signe
         var tableau = Groupe("5 Tableau des signes (3 cartes)", root);
@@ -243,7 +214,7 @@ public static class GreyboxCrypte
         var revel = root.gameObject.AddComponent<RevelationCrypte>();
         revel.cartes = cartes.gameObject;
         revel.emplacements = emplacements;
-        revel.silhouette = silhouette.GetComponent<Renderer>();
+        revel.illusion = illusion;
         revel.corps = renduCorps;
         var phrase = new GameObject("Position phrase du père");
         phrase.transform.SetParent(root, false);
