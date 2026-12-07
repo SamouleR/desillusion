@@ -71,12 +71,12 @@ public static class HabillageCrypte
         // brouillard léger : profondeur et froid, presque gratuit sur le Quest
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogColor = new Color(0.006f, 0.008f, 0.014f);
-        RenderSettings.fogDensity = 0.12f;
+        RenderSettings.fogColor = new Color(0.002f, 0.002f, 0.004f);
+        RenderSettings.fogDensity = 0.15f;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.012f, 0.014f, 0.022f);
+        RenderSettings.ambientLight = new Color(0.004f, 0.005f, 0.008f); // obscurité maximale : sans torche on ne voit presque rien
         foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
-            if (l.type == LightType.Directional) l.intensity = 0.02f;
+            if (l.type == LightType.Directional) l.intensity = 0f;
 
         var ambiance = root.Find("Ambiance");
         if (ambiance != null) Object.DestroyImmediate(ambiance.gameObject);
@@ -264,7 +264,7 @@ public static class HabillageCrypte
         go.transform.position = new Vector3(0, 2.2f, 1.6f);
         go.transform.rotation = Quaternion.Euler(55f, 180f, 0);
         var l = go.AddComponent<Light>();
-        l.type = LightType.Spot; l.spotAngle = 40f; l.range = 5f; l.intensity = 1.1f;
+        l.type = LightType.Spot; l.spotAngle = 40f; l.range = 5f; l.intensity = 0.6f;
         l.color = new Color(0.55f, 0.68f, 1f); l.shadows = LightShadows.None;
     }
 

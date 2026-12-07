@@ -49,6 +49,9 @@ public static class CapturesDossier
             Prendre(dossier, "6_torche_en_main_vers_cercueil", oeil, new Vector3(0f, 0.8f, 1f), 90f, false, false);
             Prendre(dossier, "7_torche_en_main_vers_labo", oeil, new Vector3(1.25f, 0.9f, 0.1f), 90f, false, false);
             torche.transform.position = avant; torche.transform.rotation = rot;
+            // La torche sur son support de départ, vue du joueur
+            Prendre(dossier, "8_torche_sur_support", oeil, avant, 70f, false, false);
+            Prendre(dossier, "9_torche_sur_support_gros_plan", avant + new Vector3(-0.6f, 0.1f, 0.15f), avant, 45f, false, false);
             if (labo != null) labo.SetActive(laboActif);
         }
 

@@ -77,9 +77,9 @@ public static class ModelesSketchfab
     static readonly Vector3 RotLoupe = new Vector3(90, 0, 0);
     static readonly Vector3 DecalageLoupe = new Vector3(0, 0.03f, 0);
 
-    enum Ancrage { Centre, Bas, Haut }
+    public enum Ancrage { Centre, Bas, Haut }
 
-    static Bounds Poser(Transform cible, string nom, Material[] mats, Vector3 taille, Vector3 rotation, Ancrage ancrage, Vector3 decalage)
+    public static Bounds Poser(Transform cible, string nom, Material[] mats, Vector3 taille, Vector3 rotation, Ancrage ancrage, Vector3 decalage)
     {
         var ancien = cible.Find("Modèle " + nom);
         if (ancien != null) Object.DestroyImmediate(ancien.gameObject);
@@ -170,7 +170,7 @@ public static class ModelesSketchfab
         if (r != null) r.enabled = false;
     }
 
-    static Material MatPBR(string obj, string prefixe, bool decoupe)
+    public static Material MatPBR(string obj, string prefixe, bool decoupe)
     {
         string d = $"{Dossier}/{obj}";
         string chemin = $"{d}/{prefixe}.mat";
@@ -198,7 +198,7 @@ public static class ModelesSketchfab
         return m;
     }
 
-    static void ReglerImports()
+    public static void ReglerImports()
     {
         foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Dossier }))
         {

@@ -36,11 +36,8 @@ public static class GreyboxCrypte
         var murs = Groupe("Murs", root);
         Cube("Sol pierre", murs, new Vector3(0, -0.05f, 0), new Vector3(3.6f, 0.1f, 3.6f), pierre);
         Cube("Plafond", murs, new Vector3(0, 2.65f, 0), new Vector3(3.6f, 0.1f, 3.6f), pierre);
-        Cube("Mur nord (bas)", murs, new Vector3(0, 0.75f, 1.7f), new Vector3(3.6f, 1.5f, 0.2f), pierre);
-        Cube("Mur nord (gauche fenêtre)", murs, new Vector3(-1.1f, 2.05f, 1.7f), new Vector3(1.4f, 1.1f, 0.2f), pierre);
-        Cube("Mur nord (droite fenêtre)", murs, new Vector3(1.1f, 2.05f, 1.7f), new Vector3(1.4f, 1.1f, 0.2f), pierre);
-        Cube("Mur nord (haut)", murs, new Vector3(0, 2.5f, 1.7f), new Vector3(0.8f, 0.2f, 0.2f), pierre);
-        Cube("Ciel de nuit (fenêtre)", murs, new Vector3(0, 2.05f, 1.82f), new Vector3(0.8f, 0.7f, 0.02f), nuit, false);
+        // Mur nord plein : la fenêtre gothique (modèle Sketchfab) est posée dessus, côté pièce
+        Cube("Mur nord", murs, new Vector3(0, 1.3f, 1.7f), new Vector3(3.6f, 2.6f, 0.2f), pierre);
         Cube("Mur ouest", murs, new Vector3(-1.7f, 1.3f, 0), new Vector3(0.2f, 2.6f, 3.6f), pierre);
         Cube("Mur est", murs, new Vector3(1.7f, 1.3f, 0), new Vector3(0.2f, 2.6f, 3.6f), pierre);
         Cube("Mur sud (gauche porte)", murs, new Vector3(-1.15f, 1.3f, -1.7f), new Vector3(1.3f, 2.6f, 0.2f), pierre);
@@ -282,7 +279,7 @@ public static class GreyboxCrypte
         revel.positionPhrase = phrase.transform;
 
         // Torche provisoire sur son support, au départ du joueur (la lanterne est abandonnée)
-        TorcheProvisoire.Creer(root, bois, reel);
+        TorcheEtSupports.Creer(root);
 
         // Brume et neige : simples repères pour plus tard
         Marqueur("Neige qui entre par la porte (particules)", root, new Vector3(0, 0.1f, -1.4f));
@@ -363,6 +360,7 @@ public static class GreyboxCrypte
 
         HabillageCrypte.Appliquer(root);
         ModelesSketchfab.Appliquer(root);
+        DecorSalle3.Appliquer(root);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         Debug.Log("[Salle 3] Greybox de la crypte générée.");

@@ -9,3 +9,17 @@ Textures réduites en 1024 px et converties pour URP. Modèles non modifiés.
   https://sketchfab.com/3d-models/bcc69dacd1bc4eadaf4b9fc0d6e2430b
 - Thermomètre : "Thermomètre train CIWL" par ElyHADDAD29
   https://sketchfab.com/3d-models/12f8507c2eae4ce6a73b322a78a2c0c6
+- Torche et support mural : "Medieval torch" par vadim92.34
+  https://sketchfab.com/3d-models/fbd798f73d394df8b7536eaee14b3d55
+- Flamme animée : tirée de "Torch" par DJMaesen (bumstrum)
+  https://sketchfab.com/3d-models/a3b8085436d14977a69f965859d96575
+- Fenêtre : "Gothic Window" par Mário Mendes (mariomendesdeveloper)
+  https://sketchfab.com/3d-models/371f87b2f6564e48919be1e97cf360c2
+- Croix : "Engraved Relic Cross" par ihs
+  https://sketchfab.com/3d-models/440932087cfb49019e8dcfb771544960
+- Toiles d'araignée : "Cobwebs Asset Pack" par Em Marshall (emarshall)
+  https://sketchfab.com/3d-models/2dd4798676d84bc7af5d2a8f5834563a
+- Cercueil : "Wooden Coffins (Free)" par Shaddy
+  https://sketchfab.com/3d-models/23f49c5ab417455a9d8fca828919354e
+- Microscope : "Old Microscope" par Dominik Biały (crazyyuan)
+  https://sketchfab.com/3d-models/f26b0c6a0a044e099d2d9afa373d7e53

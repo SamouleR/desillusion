@@ -139,3 +139,4 @@ crashlytics-build.properties
 
 # Photos de vérification des modèles (outil salle 3)
 /[Cc]aptures/
+/[Cc]ommandes/
