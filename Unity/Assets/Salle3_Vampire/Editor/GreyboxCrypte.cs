@@ -112,7 +112,7 @@ public static class GreyboxCrypte
             Signe("Signe : mains", cercueil, new Vector3(0.35f, 0.874f, 0.82f), "vampire_signe_ongles", "Les ongles ont poussé ?"),
         };
         // Détails minuscules, visibles seulement à travers la loupe
-        DetailsSigne(enquete.signes[0], calqueLoupe, Mat("Detail_Sang", new Color(0.35f, 0.02f, 0.02f)), 7, new Vector3(0.012f, 0.001f, 0.009f), 0.03f, 31);
+        DetailsSigne(enquete.signes[0], calqueLoupe, Mat("Detail_Sang", new Color(0.6f, 0.04f, 0.03f)), 7, new Vector3(0.012f, 0.001f, 0.009f), 0.03f, 31);
         DetailsSigne(enquete.signes[1], calqueLoupe, Mat("Detail_Veines", new Color(0.25f, 0.12f, 0.3f)), 9, new Vector3(0.05f, 0.001f, 0.003f), 0.06f, 17);
         DetailsSigne(enquete.signes[2], calqueLoupe, Mat("Detail_Ongles", new Color(0.75f, 0.7f, 0.55f)), 5, new Vector3(0.006f, 0.003f, 0.028f), 0.025f, 5);
 
@@ -484,7 +484,7 @@ public static class GreyboxCrypte
         signe.detail = g;
         // Un peu lumineux pour rester lisible dans la crypte sombre
         m.EnableKeyword("_EMISSION");
-        m.SetColor("_EmissionColor", m.GetColor("_BaseColor") * 0.6f);
+        m.SetColor("_EmissionColor", m.GetColor("_BaseColor") * 1.2f);
     }
 
     static Material MatImageLoupe()

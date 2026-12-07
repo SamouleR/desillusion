@@ -1,0 +1,156 @@
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// Captures du jeu pour le dossier (Full HD, dans Unity/Captures/Dossier).
+/// Une lumière chaude suit la caméra, comme la lanterne que le joueur tient.
+/// Pour la vue « loupe », la loupe est posée au-dessus de la bouche du corps et son image grossie est simulée.
+/// </summary>
+public static class CapturesDossier
+{
+    const int L = 1920, H = 1080;
+
+    [MenuItem("Désillusion/Salle 3 : captures pour le dossier")]
+    static void Captures()
+    {
+        string dossier = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Captures", "Dossier");
+        Directory.CreateDirectory(dossier);
+
+        // La silhouette n'est jolie qu'en mouvement (fondu) : on la cache. Les particules sont pré-simulées.
+        var sil = GameObject.Find("Silhouette du vampire (brume)");
+        var silR = sil != null ? sil.GetComponent<Renderer>() : null;
+        if (silR != null) silR.enabled = false;
+        var particules = Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None);
+        foreach (var ps in particules) ps.Simulate(8f, true, true);
+
+        var labo = GameObject.Find("Lumière labo (fin d'enquête)");
+        bool laboActif = labo != null && labo.activeSelf;
+
+        Prendre(dossier, "1_vue_ensemble", new Vector3(0.9f, 1.65f, -1.45f), new Vector3(-0.2f, 0.9f, 0.7f), 72f, false);
+        Prendre(dossier, "2_cercueil", new Vector3(0.6f, 1.45f, 0.15f), new Vector3(-0.15f, 0.85f, 1.05f), 58f, false);
+        var bouche = GameObject.Find("Signe : bouche");
+        Vector3 cibleLoupe = bouche != null ? bouche.transform.position : new Vector3(-0.7f, 0.874f, 1f);
+        Prendre(dossier, "3_loupe", cibleLoupe + new Vector3(0.28f, 0.45f, -0.38f), cibleLoupe, 50f, true);
+        if (labo != null) labo.SetActive(true);
+        Prendre(dossier, "4_laboratoire", new Vector3(0.25f, 1.5f, -0.65f), new Vector3(1.25f, 0.95f, 0.1f), 58f, false);
+        if (labo != null) labo.SetActive(laboActif);
+        Prendre(dossier, "5_tableau_et_registre", new Vector3(-0.2f, 1.55f, -0.2f), new Vector3(-1.45f, 1.2f, 0.65f), 62f, false);
+
+        if (silR != null) silR.enabled = true;
+        foreach (var ps in particules) ps.Clear(true);
+        Debug.Log("[Salle 3] Captures du dossier dans " + dossier);
+    }
+
+    static void Prendre(string dossier, string nom, Vector3 pos, Vector3 cible, float fov, bool avecLoupe)
+    {
+        var camGo = new GameObject("Cam capture");
+        var cam = camGo.AddComponent<Camera>();
+        cam.transform.position = pos;
+        cam.transform.LookAt(cible);
+        cam.fieldOfView = fov;
+        cam.nearClipPlane = 0.02f;
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = new Color(0.02f, 0.03f, 0.06f);
+        int calqueLoupe = LayerMask.NameToLayer(Loupe.NomCalque);
+        if (calqueLoupe >= 0) cam.cullingMask &= ~(1 << calqueLoupe);
+
+        var lumGo = new GameObject("Lanterne du joueur (capture)");
+        var lum = lumGo.AddComponent<Light>();
+        lum.type = LightType.Point; lum.color = new Color(1f, 0.7f, 0.35f);
+        lum.intensity = 2.6f; lum.range = 5f; lum.shadows = LightShadows.Soft;
+        lumGo.transform.position = pos + cam.transform.right * 0.25f - Vector3.up * 0.35f;
+
+        GameObject[] temporaires = null;
+        Transform loupe = null; Vector3 loupePos = default; Quaternion loupeRot = default;
+        if (avecLoupe) temporaires = PreparerLoupe(cam, cible, out loupe, out loupePos, out loupeRot);
+
+        var rt = new RenderTexture(L, H, 24) { antiAliasing = 8 };
+        cam.targetTexture = rt;
+        cam.Render();
+        RenderTexture.active = rt;
+        var tex = new Texture2D(L, H, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, L, H), 0, 0); tex.Apply();
+        RenderTexture.active = null;
+        File.WriteAllBytes(Path.Combine(dossier, nom + ".png"), tex.EncodeToPNG());
+
+        Object.DestroyImmediate(tex);
+        cam.targetTexture = null; rt.Release();
+        Object.DestroyImmediate(camGo); Object.DestroyImmediate(lumGo);
+        if (temporaires != null) foreach (var t in temporaires) if (t != null) Object.DestroyImmediate(t);
+        if (loupe != null)
+        {
+            loupe.position = loupePos; loupe.rotation = loupeRot;
+            var lc = loupe.GetComponent<Loupe>();
+            if (lc != null && lc.cacherQuandActif != null) foreach (var r in lc.cacherQuandActif) if (r != null) r.enabled = true;
+        }
+    }
+
+    /// <summary>Tient la loupe entre la caméra et la bouche du corps, et calcule son image grossie.</summary>
+    static GameObject[] PreparerLoupe(Camera oeil, Vector3 cible, out Transform loupeT, out Vector3 ancienPos, out Quaternion ancienneRot)
+    {
+        var comp = Object.FindFirstObjectByType<Loupe>();
+        loupeT = comp != null ? comp.transform : null;
+        ancienPos = loupeT != null ? loupeT.position : default;
+        ancienneRot = loupeT != null ? loupeT.rotation : default;
+        if (comp == null || comp.verre == null) return null;
+
+        // Verre à 40 % du chemin œil -> cible, face à la caméra, manche vers le bas
+        Vector3 o = oeil.transform.position;
+        Vector3 pVerre = Vector3.Lerp(o, cible, 0.55f);
+        Vector3 versOeil = (o - pVerre).normalized;
+        loupeT.rotation = Quaternion.LookRotation(versOeil, Vector3.up) * Quaternion.Euler(0, 0, 12f);
+        loupeT.position += pVerre - comp.verre.position;
+
+        // Caméra de la loupe (même calcul qu'en jeu)
+        float d = Vector3.Distance(o, pVerre);
+        var rt = new RenderTexture(1024, 1024, 24) { antiAliasing = 4 };
+        var camGo = new GameObject("Cam loupe (capture)");
+        var cam = camGo.AddComponent<Camera>();
+        cam.transform.SetPositionAndRotation(pVerre, Quaternion.LookRotation(-versOeil, oeil.transform.up));
+        cam.fieldOfView = 2f * Mathf.Atan(comp.rayonVerre / d) * Mathf.Rad2Deg / comp.grossissement;
+        cam.nearClipPlane = 0.01f; cam.farClipPlane = 5f;
+        cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black;
+        var lum = new GameObject("Lumière loupe (capture)").AddComponent<Light>();
+        lum.type = LightType.Point; lum.color = new Color(1f, 0.75f, 0.45f); lum.intensity = 0.8f; lum.range = 1f;
+        lum.transform.position = pVerre + Vector3.up * 0.15f;
+        cam.targetTexture = rt;
+        cam.Render();
+        cam.targetTexture = null;
+
+        if (comp.cacherQuandActif != null) foreach (var r in comp.cacherQuandActif) if (r != null) r.enabled = false;
+        var disque = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        Object.DestroyImmediate(disque.GetComponent<Collider>());
+        disque.name = "Image loupe (capture)";
+        var mat = new Material(comp.materiauImage != null ? comp.materiauImage : new Material(Shader.Find("Universal Render Pipeline/Unlit")));
+        mat.mainTexture = rt;
+        mat.SetTexture("_BaseMap", rt);
+        // Masque rond : on découpe le quad avec une texture alpha ronde
+        mat.SetTexture("_BaseMap", Rond(rt));
+        mat.SetFloat("_AlphaClip", 1f); mat.SetFloat("_Cutoff", 0.5f); mat.EnableKeyword("_ALPHATEST_ON");
+        disque.GetComponent<Renderer>().sharedMaterial = mat;
+        disque.transform.SetPositionAndRotation(pVerre + versOeil * 0.013f, Quaternion.LookRotation(-versOeil, oeil.transform.up));
+        disque.transform.localScale = Vector3.one * comp.rayonVerre * 2f;
+        return new[] { camGo, lum.gameObject, disque };
+    }
+
+    /// <summary>Copie l'image de la loupe en rond (fond transparent) pour le quad.</summary>
+    static Texture2D Rond(RenderTexture rt)
+    {
+        RenderTexture.active = rt;
+        var t = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false);
+        t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+        RenderTexture.active = null;
+        var px = t.GetPixels();
+        int n = rt.width;
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n - 0.5f, dy = (y + 0.5f) / n - 0.5f;
+                if (dx * dx + dy * dy > 0.25f) px[y * n + x].a = 0f; else px[y * n + x].a = 1f;
+            }
+        t.SetPixels(px); t.Apply();
+        File.WriteAllBytes(Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Captures", "debug_image_loupe.png"), t.EncodeToPNG());
+        return t;
+    }
+}

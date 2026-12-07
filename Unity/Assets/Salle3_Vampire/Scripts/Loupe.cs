@@ -18,6 +18,8 @@ public class Loupe : MonoBehaviour
     public float rayonVerre = 0.045f;
     public float grossissement = 3f;
     public int resolution = 512;
+    [Tooltip("Verre du modèle 3D, caché quand l'image grossie s'affiche (sinon il la masque)")]
+    public Renderer[] cacherQuandActif;
 
     XRGrabInteractable grab;
     Camera cam;
@@ -83,7 +85,11 @@ public class Loupe : MonoBehaviour
         var oeil = Camera.main;
         bool actif = EnMain && oeil != null && materiauImage != null;
         if (cam.enabled != actif) cam.enabled = actif;
-        if (image.gameObject.activeSelf != actif) image.gameObject.SetActive(actif);
+        if (image.gameObject.activeSelf != actif)
+        {
+            image.gameObject.SetActive(actif);
+            if (cacherQuandActif != null) foreach (var r in cacherQuandActif) if (r != null) r.enabled = !actif;
+        }
         if (!actif) return;
 
         // La caméra regarde dans l'axe œil -> verre, comme une vraie loupe
@@ -99,7 +105,7 @@ public class Loupe : MonoBehaviour
         float angleVerre = 2f * Mathf.Atan(rayonVerre / d) * Mathf.Rad2Deg;
         cam.fieldOfView = Mathf.Clamp(angleVerre / grossissement, 2f, 40f);
 
-        image.SetPositionAndRotation(centre - dir * 0.006f, rot);
+        image.SetPositionAndRotation(centre - dir * 0.013f, rot); // devant le verre bombé du modèle
     }
 
     /// <summary>La caméra du joueur ne voit pas le calque « Loupe ».</summary>

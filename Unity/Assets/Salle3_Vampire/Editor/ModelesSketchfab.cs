@@ -59,7 +59,12 @@ public static class ModelesSketchfab
             var verre = Trouver(loupe, "Verre");
             if (verre != null) verre.localPosition = new Vector3(b.center.x, b.max.y - rayon, b.center.z);
             var comp = loupe.GetComponent<Loupe>();
-            if (comp != null) comp.rayonVerre = rayon * 0.85f; // le cadre en laiton prend le bord
+            if (comp != null)
+            {
+                comp.rayonVerre = rayon * 0.85f; // le cadre en laiton prend le bord
+                var modele = loupe.Find("Modèle Loupe");
+                comp.cacherQuandActif = modele == null ? null : System.Array.FindAll(modele.GetComponentsInChildren<Renderer>(), r => r.name.Contains("Glass"));
+            }
             Debug.Log($"[Salle 3] Verre de la loupe : rayon {rayon:0.000} m");
         }
         Debug.Log("[Salle 3] Modèles Sketchfab posés.");
