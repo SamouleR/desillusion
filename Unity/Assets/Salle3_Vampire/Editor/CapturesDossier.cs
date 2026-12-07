@@ -55,6 +55,10 @@ public static class CapturesDossier
             if (labo != null) labo.SetActive(laboActif);
         }
 
+        // Vraies conditions : torche sur son support, aucune lumière ajoutée
+        Prendre(dossier, "10_fenetre_et_lune_sans_torche", new Vector3(0.3f, 1.6f, -0.9f), new Vector3(0f, 1.3f, 1.4f), 75f, false, false);
+        Prendre(dossier, "11_fenetre_gros_plan", new Vector3(0.15f, 1.55f, 0.6f), new Vector3(0f, 1.85f, 1.7f), 60f, false, false);
+
         if (silR != null) silR.enabled = true;
         foreach (var ps in particules) ps.Clear(true);
         Debug.Log("[Salle 3] Captures du dossier dans " + dossier);

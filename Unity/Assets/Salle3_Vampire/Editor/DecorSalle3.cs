@@ -20,14 +20,13 @@ public static class DecorSalle3
         groupe = new GameObject("Décor").transform;
         groupe.SetParent(root, false);
 
-        // Fenêtre gothique sur le mur nord, verre sombre éclairé par la lune
-        var fenetre = Support(groupe, "Fenêtre gothique", new Vector3(0, 1.95f, 1.6f));
-        ModelesSketchfab.Poser(fenetre, "Fenetre", new[] { MatFenetre() }, new Vector3(0.8f, 1.2f, 0.12f), RotFenetre, ModelesSketchfab.Ancrage.Centre, new Vector3(0, 0, -0.04f));
+        // Vraie fenêtre dans l'ouverture du mur nord : vitrail au plomb, nuit dehors, lune sur le cercueil
+        FenetreSalle3.Creer(groupe);
 
         // Croix en or, à gauche de la fenêtre
         var croix = Support(groupe, "Croix en or", new Vector3(-0.6f, 1.8f, 1.6f));
         var orGrave = MatCroix();
-        ModelesSketchfab.Poser(croix, "Croix", new[] { orGrave }, new Vector3(0.3f, 0.48f, 0.05f), RotCroix, ModelesSketchfab.Ancrage.Centre, new Vector3(0, 0, -0.03f));
+        ModelesSketchfab.Poser(croix, "Croix", new[] { orGrave }, new Vector3(0.3f, 0.48f, 0.05f), RotCroix, ModelesSketchfab.Ancrage.Centre, new Vector3(0, 0, 0.012f)); // encastrée dans la pierre
         RepartirMateriauxCroix(croix, orGrave, MatCroixBois());
 
         Toiles(groupe);

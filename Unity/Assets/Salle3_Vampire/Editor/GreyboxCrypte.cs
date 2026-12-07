@@ -37,7 +37,11 @@ public static class GreyboxCrypte
         Cube("Sol pierre", murs, new Vector3(0, -0.05f, 0), new Vector3(3.6f, 0.1f, 3.6f), pierre);
         Cube("Plafond", murs, new Vector3(0, 2.65f, 0), new Vector3(3.6f, 0.1f, 3.6f), pierre);
         // Mur nord plein : la fenêtre gothique (modèle Sketchfab) est posée dessus, côté pièce
-        Cube("Mur nord", murs, new Vector3(0, 1.3f, 1.7f), new Vector3(3.6f, 2.6f, 0.2f), pierre);
+        // Mur nord avec une vraie ouverture de fenêtre (0,7 x 1 m) au-dessus du cercueil
+        Cube("Mur nord (bas)", murs, new Vector3(0, 0.65f, 1.7f), new Vector3(3.6f, 1.3f, 0.2f), pierre);
+        Cube("Mur nord (haut)", murs, new Vector3(0, 2.45f, 1.7f), new Vector3(3.6f, 0.3f, 0.2f), pierre);
+        Cube("Mur nord (gauche)", murs, new Vector3(-1.075f, 1.8f, 1.7f), new Vector3(1.45f, 1f, 0.2f), pierre);
+        Cube("Mur nord (droite)", murs, new Vector3(1.075f, 1.8f, 1.7f), new Vector3(1.45f, 1f, 0.2f), pierre);
         Cube("Mur ouest", murs, new Vector3(-1.7f, 1.3f, 0), new Vector3(0.2f, 2.6f, 3.6f), pierre);
         Cube("Mur est", murs, new Vector3(1.7f, 1.3f, 0), new Vector3(0.2f, 2.6f, 3.6f), pierre);
         Cube("Mur sud (gauche porte)", murs, new Vector3(-1.15f, 1.3f, -1.7f), new Vector3(1.3f, 2.6f, 0.2f), pierre);
@@ -361,6 +365,7 @@ public static class GreyboxCrypte
         HabillageCrypte.Appliquer(root);
         ModelesSketchfab.Appliquer(root);
         DecorSalle3.Appliquer(root);
+        CercueilSalle3.Appliquer(root);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         Debug.Log("[Salle 3] Greybox de la crypte générée.");
