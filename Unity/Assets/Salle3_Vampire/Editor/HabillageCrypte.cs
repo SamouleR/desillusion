@@ -76,7 +76,7 @@ public static class HabillageCrypte
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight = new Color(0.004f, 0.005f, 0.008f); // obscurité maximale : sans torche on ne voit presque rien
         foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
-            if (l.type == LightType.Directional) l.intensity = 0f;
+            if (l.type == LightType.Directional) { l.intensity = 0f; l.shadows = LightShadows.None; l.enabled = false; } // éteinte : sinon le Quest calcule des ombres pour rien
 
         var ambiance = root.Find("Ambiance");
         if (ambiance != null) Object.DestroyImmediate(ambiance.gameObject);

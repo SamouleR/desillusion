@@ -3,8 +3,6 @@ Textures réduites en 1024 px et converties pour URP. Adaptations de géométrie
 
 - Loupe : "Magnifying glass, Victorian, wooden handle" par risteralline
   https://sketchfab.com/3d-models/aa27d07ebf114ecbaebff69e3ba888ad
-- Lanterne : "Rusty Old Oil Lantern" par chrisg4919
-  https://sketchfab.com/3d-models/de28cba29f58414c914298f648da90bf
 - Registre : "Book Open" par FlukierJupiter
   https://sketchfab.com/3d-models/bcc69dacd1bc4eadaf4b9fc0d6e2430b
 - Thermomètre : "Thermomètre train CIWL" par ElyHADDAD29
@@ -13,8 +11,6 @@ Textures réduites en 1024 px et converties pour URP. Adaptations de géométrie
   https://sketchfab.com/3d-models/fbd798f73d394df8b7536eaee14b3d55
 - Flamme animée : tirée de "Torch" par DJMaesen (bumstrum)
   https://sketchfab.com/3d-models/a3b8085436d14977a69f965859d96575
-- Fenêtre : "Gothic Window" par Mário Mendes (mariomendesdeveloper)
-  https://sketchfab.com/3d-models/371f87b2f6564e48919be1e97cf360c2
 - Croix : "Engraved Relic Cross" par ihs
   https://sketchfab.com/3d-models/440932087cfb49019e8dcfb771544960
 - Toiles d'araignée : "Cobwebs Asset Pack" par Em Marshall (emarshall)

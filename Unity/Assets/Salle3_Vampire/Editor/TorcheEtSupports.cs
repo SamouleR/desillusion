@@ -113,7 +113,7 @@ public static class TorcheEtSupports
         lumGo.transform.localPosition = tete + axe * 0.12f;
         var l = lumGo.AddComponent<Light>();
         l.type = LightType.Point; l.color = new Color(1f, 0.56f, 0.22f);
-        l.intensity = 0.75f; l.range = 2.3f; l.shadows = LightShadows.Soft;
+        l.intensity = 0.75f; l.range = 2.3f; l.shadows = LightShadows.None; // ombres des lumières secondaires désactivées sur Quest
         var flamme = torche.AddComponent<TorcheFlamme>();
         flamme.lumiere = l; flamme.intensite = 0.75f; flamme.portee = 2.3f;
 
