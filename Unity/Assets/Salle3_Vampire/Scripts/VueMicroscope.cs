@@ -28,7 +28,7 @@ public class VueMicroscope : MonoBehaviour
     Texture2D[] images;
     GameObject vue;
     Material mat;
-    TextMeshPro texte;
+    Parchemin texte;
     float tempsNet;
     bool forceEditeur;
 
@@ -105,7 +105,7 @@ public class VueMicroscope : MonoBehaviour
     {
         BacillesVus = true;
         Carnet.Ajouter("vampire_bacilles_vus");
-        if (texte != null) texte.gameObject.SetActive(true);
+        if (texte != null) texte.Montrer();
         Debug.Log("[Salle 3] Bacilles observés au microscope.");
     }
 
@@ -118,17 +118,9 @@ public class VueMicroscope : MonoBehaviour
         mat.renderQueue = 3990;
         vue.GetComponent<Renderer>().sharedMaterial = mat;
 
-        var go = new GameObject("Texte vue");
-        go.transform.SetParent(vue.transform, false);
-        go.transform.localPosition = new Vector3(0, -0.42f, -0.01f);
-        texte = go.AddComponent<TextMeshPro>();
-        texte.text = "Des bâtonnets rouges...\ncomme sur la planche de Koch !";
-        texte.fontSize = 0.4f;
-        texte.alignment = TextAlignmentOptions.Center;
-        texte.rectTransform.sizeDelta = new Vector2(1.2f, 0.2f);
-        texte.color = new Color(1f, 0.9f, 0.7f);
-        texte.sortingOrder = 10;
-        go.SetActive(BacillesVus);
+        texte = Parchemin.Creer(vue.transform, new Vector3(0, -0.75f, -0.01f), "Des bâtonnets rouges...\ncomme sur la planche de Koch !", 1.6f, 0.9f);
+        texte.Texte.sortingOrder = 10;
+        if (BacillesVus) texte.Montrer();
     }
 
     void GenererImages()

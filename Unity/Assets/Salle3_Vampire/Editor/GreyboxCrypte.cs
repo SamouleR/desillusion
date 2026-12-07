@@ -28,6 +28,7 @@ public static class GreyboxCrypte
         if (ancien != null) Object.DestroyImmediate(ancien);
 
         CreerMateriaux();
+        PoliceAncienne.Preparer();
         int calqueLoupe = AssurerCalque(Loupe.NomCalque, 8);
         var root = new GameObject("Greybox crypte").transform;
 
@@ -200,7 +201,7 @@ public static class GreyboxCrypte
         Cube("Flacon de colorant", labo, new Vector3(1.4f, 0.9f, -0.3f), new Vector3(0.06f, 0.14f, 0.06f), interactif);
         Cube("Journal de Koch", labo, new Vector3(1.2f, 0.835f, 0.6f), new Vector3(0.3f, 0.02f, 0.4f), interactif);
         var bougie = Cube("Bougie", labo, new Vector3(1.45f, 0.88f, 0.55f), new Vector3(0.04f, 0.12f, 0.04f), drap);
-        var lumBougie = Lumiere("Lumière bougie", bougie.transform, new Vector3(0, 0.6f, 0), new Color(1f, 0.62f, 0.3f), 0.6f, 2.5f);
+        var lumBougie = Lumiere("Lumière bougie", bougie.transform, new Vector3(0, 0.6f, 0), new Color(1f, 0.62f, 0.3f), 0.45f, 1.6f);
 
         // Fin de l'enquête : la table de labo s'éclaire
         var spot = new GameObject("Lumière labo (fin d'enquête)");
@@ -208,7 +209,7 @@ public static class GreyboxCrypte
         spot.transform.position = new Vector3(1.2f, 2.3f, 0.1f);
         spot.transform.rotation = Quaternion.Euler(90f, 0, 0);
         var ls = spot.AddComponent<Light>();
-        ls.type = LightType.Spot; ls.spotAngle = 50f; ls.range = 3f; ls.intensity = 2.5f;
+        ls.type = LightType.Spot; ls.spotAngle = 50f; ls.range = 3f; ls.intensity = 1.4f;
         ls.color = new Color(1f, 0.85f, 0.6f); ls.shadows = LightShadows.None;
         var enqueteCrypte = root.gameObject.AddComponent<EnqueteCrypte>();
         enqueteCrypte.aActiver = spot;
@@ -280,36 +281,8 @@ public static class GreyboxCrypte
         phrase.transform.position = new Vector3(0, 1.6f, 1.3f);
         revel.positionPhrase = phrase.transform;
 
-        // Lanterne : premier objet ramassé, au départ du joueur
-        // Lanterne : premier objet ramassé, au départ du joueur. Le corps se balance sous l'anse.
-        var lanterne = new GameObject("Lanterne (à ramasser)");
-        lanterne.transform.SetParent(root, false);
-        lanterne.transform.localPosition = new Vector3(0.35f, 0f, -0.45f);
-        var boite = lanterne.AddComponent<BoxCollider>();
-        boite.size = new Vector3(0.15f, 0.3f, 0.15f);
-        boite.center = new Vector3(0, 0.15f, 0);
-        var pivotLanterne = new GameObject("Pivot (anse)").transform;
-        pivotLanterne.SetParent(lanterne.transform, false);
-        pivotLanterne.localPosition = new Vector3(0, 0.3f, 0);
-        var corpsLanterne = Cube("Corps", pivotLanterne, new Vector3(0, -0.16f, 0), new Vector3(0.15f, 0.25f, 0.15f), interactif, false);
-        Cube("Anse", pivotLanterne, new Vector3(0, -0.015f, 0), new Vector3(0.1f, 0.03f, 0.02f), bois, false);
-        var lumLanterne = new GameObject("Lumière lanterne");
-        lumLanterne.transform.SetParent(corpsLanterne.transform.parent, false);
-        lumLanterne.transform.localPosition = new Vector3(0, -0.15f, 0);
-        var ll = lumLanterne.AddComponent<Light>();
-        ll.type = LightType.Point; ll.color = new Color(1f, 0.7f, 0.35f); ll.intensity = 1.2f; ll.range = 4f; ll.shadows = LightShadows.None;
-        var rb = lanterne.AddComponent<Rigidbody>();
-        rb.mass = 1.5f;
-        rb.interpolation = RigidbodyInterpolation.Interpolate;
-        var prise = new GameObject("Prise (anse)").transform;
-        prise.SetParent(lanterne.transform, false);
-        prise.localPosition = new Vector3(0, 0.3f, 0);
-        var grab = lanterne.AddComponent<XRGrabInteractable>();
-        grab.attachTransform = prise;
-        grab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
-        grab.throwOnDetach = false;
-        grab.useDynamicAttach = false;
-        lanterne.AddComponent<BalancementLanterne>().pivot = pivotLanterne;
+        // Torche provisoire sur son support, au départ du joueur (la lanterne est abandonnée)
+        TorcheProvisoire.Creer(root, bois, reel);
 
         // Brume et neige : simples repères pour plus tard
         Marqueur("Neige qui entre par la porte (particules)", root, new Vector3(0, 0.1f, -1.4f));

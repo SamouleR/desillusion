@@ -21,7 +21,7 @@ public class IndiceObjet : MonoBehaviour
     public bool Trouve { get; private set; }
 
     XRBaseInteractable interactable;
-    TextMeshPro texte;
+    Parchemin texte;
 
     void Awake()
     {
@@ -65,21 +65,13 @@ public class IndiceObjet : MonoBehaviour
     void AfficherTexte()
     {
         if (string.IsNullOrEmpty(phrase)) return;
-        var go = new GameObject("Texte indice");
-        texte = go.AddComponent<TextMeshPro>();
-        texte.text = phrase;
-        texte.fontSize = 0.5f;
-        texte.alignment = TextAlignmentOptions.Center;
-        texte.rectTransform.sizeDelta = new Vector2(0.9f, 0.3f);
-        texte.color = new Color(1f, 0.9f, 0.7f);
-        go.transform.position = transform.position + Vector3.up * hauteurTexte;
+        // Le parchemin reste là où l'indice a été trouvé (pas accroché à l'objet qu'on déplace)
+        texte = Parchemin.Creer(null, transform.position + Vector3.up * hauteurTexte, phrase, 0.45f, 0.38f);
+        texte.Montrer();
     }
 
     void LateUpdate()
     {
-        if (texte == null || Camera.main == null) return;
-        // la phrase reste au-dessus de l'endroit où l'objet a été trouvé, tournée vers le joueur
-        var t = texte.transform;
-        t.rotation = Quaternion.LookRotation(t.position - Camera.main.transform.position);
+        if (texte != null) texte.FaireFaceAuJoueur();
     }
 }

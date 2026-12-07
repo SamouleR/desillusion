@@ -25,20 +25,11 @@ public class IndiceLoupe : MonoBehaviour
     public static event Action<IndiceLoupe> SigneTrouve;
 
     float temps;
-    TextMeshPro texte;
+    Parchemin texte;
 
     void Start()
     {
-        var go = new GameObject("Texte indice");
-        go.transform.SetParent(transform, false);
-        go.transform.localPosition = new Vector3(0, 0.2f, 0);
-        texte = go.AddComponent<TextMeshPro>();
-        texte.text = phrase;
-        texte.fontSize = 0.6f;
-        texte.alignment = TextAlignmentOptions.Center;
-        texte.rectTransform.sizeDelta = new Vector2(0.8f, 0.2f);
-        texte.color = new Color(1f, 0.9f, 0.7f);
-        go.SetActive(false);
+        texte = Parchemin.Creer(transform, new Vector3(0, 0.22f, 0), phrase, 0.4f, 0.36f);
     }
 
     void Update()
@@ -61,7 +52,7 @@ public class IndiceLoupe : MonoBehaviour
         Trouve = true;
         Carnet.Ajouter(idCarnet);
         loupe.Vibrer();
-        if (texte != null) texte.gameObject.SetActive(true);
+        if (texte != null) texte.Montrer();
         if (detail != null)
             foreach (var t in detail.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 0;
         Debug.Log($"[Salle 3] Signe trouvé : {phrase}");
@@ -70,9 +61,7 @@ public class IndiceLoupe : MonoBehaviour
 
     void TournerTexteVersJoueur()
     {
-        if (texte == null || Camera.main == null) return;
-        var t = texte.transform;
-        t.rotation = Quaternion.LookRotation(t.position - Camera.main.transform.position);
+        if (texte != null) texte.FaireFaceAuJoueur();
     }
 
     void OnDrawGizmos()

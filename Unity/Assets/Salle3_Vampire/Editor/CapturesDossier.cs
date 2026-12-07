@@ -37,12 +37,27 @@ public static class CapturesDossier
         if (labo != null) labo.SetActive(laboActif);
         Prendre(dossier, "5_tableau_et_registre", new Vector3(-0.2f, 1.55f, -0.2f), new Vector3(-1.45f, 1.2f, 0.65f), 62f, false);
 
+        // Vue réelle du jeu : la torche dans la main droite, aucune lumière ajoutée
+        var torche = GameObject.Find("Torche (à ramasser)");
+        if (torche != null)
+        {
+            var oeil = new Vector3(0f, 1.6f, -0.6f);
+            var avant = torche.transform.position; var rot = torche.transform.rotation;
+            torche.transform.position = oeil + new Vector3(0.28f, -0.55f, 0.3f);
+            torche.transform.rotation = Quaternion.Euler(20f, 0, -10f);
+            if (labo != null) labo.SetActive(false); // début de partie : le labo est encore dans le noir
+            Prendre(dossier, "6_torche_en_main_vers_cercueil", oeil, new Vector3(0f, 0.8f, 1f), 90f, false, false);
+            Prendre(dossier, "7_torche_en_main_vers_labo", oeil, new Vector3(1.25f, 0.9f, 0.1f), 90f, false, false);
+            torche.transform.position = avant; torche.transform.rotation = rot;
+            if (labo != null) labo.SetActive(laboActif);
+        }
+
         if (silR != null) silR.enabled = true;
         foreach (var ps in particules) ps.Clear(true);
         Debug.Log("[Salle 3] Captures du dossier dans " + dossier);
     }
 
-    static void Prendre(string dossier, string nom, Vector3 pos, Vector3 cible, float fov, bool avecLoupe)
+    static void Prendre(string dossier, string nom, Vector3 pos, Vector3 cible, float fov, bool avecLoupe, bool lumiereJoueur = true)
     {
         var camGo = new GameObject("Cam capture");
         var cam = camGo.AddComponent<Camera>();
@@ -57,6 +72,7 @@ public static class CapturesDossier
 
         var lumGo = new GameObject("Lanterne du joueur (capture)");
         var lum = lumGo.AddComponent<Light>();
+        lum.enabled = lumiereJoueur;
         lum.type = LightType.Point; lum.color = new Color(1f, 0.7f, 0.35f);
         lum.intensity = 2.6f; lum.range = 5f; lum.shadows = LightShadows.Soft;
         lumGo.transform.position = pos + cam.transform.right * 0.25f - Vector3.up * 0.35f;

@@ -86,16 +86,10 @@ public class RevelationCrypte : MonoBehaviour
         // la voix du père change (texte en attendant l'enregistrement)
         if (positionPhrase != null)
         {
-            var go = new GameObject("Phrase du père");
-            go.transform.position = positionPhrase.position;
-            var txt = go.AddComponent<TextMeshPro>();
-            txt.text = phraseFinale;
-            txt.fontSize = 0.8f;
-            txt.alignment = TextAlignmentOptions.Center;
-            txt.rectTransform.sizeDelta = new Vector2(1.6f, 0.5f);
-            txt.color = new Color(0.85f, 0.92f, 1f);
-            if (Camera.main != null)
-                go.transform.rotation = Quaternion.LookRotation(go.transform.position - Camera.main.transform.position);
+            var parchemin = Parchemin.Creer(null, positionPhrase.position, phraseFinale, 0.9f, 0.7f);
+            parchemin.lettresParSeconde = 18f; // lentement : c'est la phrase finale
+            parchemin.FaireFaceAuJoueur();
+            parchemin.Montrer();
         }
 
         var salle = FindFirstObjectByType<Salle>();

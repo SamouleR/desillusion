@@ -16,7 +16,7 @@ public class ArriveeSalle3 : MonoBehaviour
         "Dans cette famille, trois personnes sont mortes en deux ans.\nLe frère tousse à son tour.",
         "Le village accuse la dernière enterrée.\nOn a ouvert sa tombe.",
     };
-    public float dureeParPhrase = 5f;
+    public float dureeParPhrase = 6.5f;
     [Tooltip("Voix ou son d'intro, facultatif")]
     public AudioSource sonIntro;
     public AideSalle3 aide;

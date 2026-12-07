@@ -71,12 +71,12 @@ public static class HabillageCrypte
         // brouillard léger : profondeur et froid, presque gratuit sur le Quest
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogColor = new Color(0.04f, 0.05f, 0.08f);
-        RenderSettings.fogDensity = 0.07f;
+        RenderSettings.fogColor = new Color(0.006f, 0.008f, 0.014f);
+        RenderSettings.fogDensity = 0.12f;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.2f, 0.21f, 0.27f);
-        foreach (var l in root.GetComponentsInChildren<Light>(true))
-            if (l.name == "Lumière lanterne") { l.intensity = 2.2f; l.range = 5f; }
+        RenderSettings.ambientLight = new Color(0.012f, 0.014f, 0.022f);
+        foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            if (l.type == LightType.Directional) l.intensity = 0.02f;
 
         var ambiance = root.Find("Ambiance");
         if (ambiance != null) Object.DestroyImmediate(ambiance.gameObject);
@@ -166,7 +166,7 @@ public static class HabillageCrypte
 
     // ---------- ambiance ----------
 
-    static Texture2D TextureDouce()
+    public static Texture2D TextureDouce()
     {
         string path = "Assets/Salle3_Vampire/Textures/Particule_douce.png";
         var t = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
@@ -189,7 +189,7 @@ public static class HabillageCrypte
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
 
-    static Material MatParticules(string nom, Texture2D tex)
+    public static Material MatParticules(string nom, Texture2D tex)
     {
         string path = $"{MatDir}/{nom}.mat";
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -220,7 +220,7 @@ public static class HabillageCrypte
         main.loop = true; main.prewarm = true;
         main.startLifetime = 12f; main.startSpeed = 0.02f;
         main.startSize = new ParticleSystem.MinMaxCurve(0.8f, 1.6f);
-        main.startColor = new Color(0.65f, 0.72f, 0.85f, 0.12f);
+        main.startColor = new Color(0.16f, 0.18f, 0.24f, 0.1f); // la brume n'est pas éclairée : sombre
         main.maxParticles = 60;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         var em = ps.emission; em.rateOverTime = 5f;
@@ -244,7 +244,7 @@ public static class HabillageCrypte
         main.loop = true; main.prewarm = true;
         main.startLifetime = 5f; main.startSpeed = 0f;
         main.startSize = new ParticleSystem.MinMaxCurve(0.01f, 0.025f);
-        main.startColor = new Color(1f, 1f, 1f, 0.8f);
+        main.startColor = new Color(0.45f, 0.5f, 0.6f, 0.6f);
         main.gravityModifier = 0.05f;
         main.maxParticles = 200;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
@@ -264,7 +264,7 @@ public static class HabillageCrypte
         go.transform.position = new Vector3(0, 2.2f, 1.6f);
         go.transform.rotation = Quaternion.Euler(55f, 180f, 0);
         var l = go.AddComponent<Light>();
-        l.type = LightType.Spot; l.spotAngle = 60f; l.range = 6f; l.intensity = 5f;
+        l.type = LightType.Spot; l.spotAngle = 40f; l.range = 5f; l.intensity = 1.1f;
         l.color = new Color(0.55f, 0.68f, 1f); l.shadows = LightShadows.None;
     }
 
