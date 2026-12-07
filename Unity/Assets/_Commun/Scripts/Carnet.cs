@@ -40,5 +40,11 @@ public class Carnet : MonoBehaviour
         EntreeAjoutee?.Invoke(id);
     }
 
+    /// <summary>Vide le carnet (reset entre deux visiteurs).</summary>
+    public static void Vider()
+    {
+        if (Instance != null) Instance.entrees.Clear();
+    }
+
     public static bool Contient(string id) => Instance != null && Instance.entrees.Contains(id);
 }

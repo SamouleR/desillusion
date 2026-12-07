@@ -1,0 +1,9 @@
+{
+  "name": "desillusion-regie",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Régie de Désillusion : reçoit les messages du casque, pilote les projecteurs (pages web plein écran) et le son.",
+  "main": "serveur.js",
+  "scripts": { "start": "node serveur.js" },
+  "dependencies": { "ws": "^8.18.0" }
+}

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Régie Désillusion</title>
+<style>
+  body{margin:0;background:#111;color:#ddd;font-family:system-ui,sans-serif}
+  header{padding:14px 20px;background:#1c1c1c;display:flex;gap:20px;align-items:center}
+  h1{font-size:18px;margin:0}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px}
+  section{background:#1c1c1c;border-radius:8px;padding:14px}
+  h2{font-size:15px;margin:0 0 10px;color:#fff}
+  button{background:#2d2d2d;color:#eee;border:1px solid #444;border-radius:6px;padding:9px 12px;margin:3px;cursor:pointer;font-size:14px}
+  button:hover{background:#3a3a3a} button.fort{background:#7a4b12;border-color:#a8691c} button.danger{background:#6b1d1d;border-color:#932}
+  .pastille{display:inline-block;width:10px;height:10px;border-radius:50%;background:#933;margin-right:6px}
+  .ok{background:#3a3}
+  #journal{height:220px;overflow:auto;font:12px monospace;background:#0b0b0b;padding:8px;border-radius:6px}
+  .etape{padding:6px 8px;border-left:3px solid #444;margin:4px 0} .etape.faite{border-color:#3a3;color:#8c8}
+  #rappel{font-size:20px;color:#ffcf70;min-height:28px}
+  li{margin:2px 0}
+</style></head>
+<body>
+<header>
+  <h1>Régie Désillusion</h1>
+  <span><span id="pWeb" class="pastille"></span>Régie</span>
+  <span><span id="pCasque" class="pastille"></span><span id="tCasque">Casque : jamais vu</span></span>
+  <span>Salle : <b id="tSalle">aucune</b></span>
+  <button id="son">Activer le son</button>
+</header>
+<main>
+<section>
+  <h2>Accueil d'un visiteur</h2>
+  <div id="rappel"></div>
+  <div class="etape" id="e1"><button class="fort" onclick="accueil()">1. Cercle au sol (clignote 3 fois)</button></div>
+  <div class="etape" id="e2"><button class="fort" onclick="visiteurDansLeCercle()">2. Le visiteur est dans le cercle</button>
+    <small>projecteur 1, puis projecteur 2, puis plafond</small></div>
+  <div class="etape" id="e3"><button class="fort" onclick="casqueDonne()">3. Casque donné, la partie commence</button></div>
+  <p><button class="danger" onclick="reset()">Reset (visiteur suivant)</button></p>
+</section>
+<section>
+  <h2>Projecteurs</h2>
+  <div>P1 : <button onclick="proj(1,'noir')">noir</button><button onclick="proj(1,'cercle')">cercle</button><button onclick="proj(1,'lumiere')">lumière</button><button onclick="proj(1,'salle')">images salle</button> <b id="m1"></b></div>
+  <div>P2 : <button onclick="proj(2,'noir')">noir</button><button onclick="proj(2,'lumiere')">lumière</button><button onclick="proj(2,'salle')">images salle</button> <b id="m2"></b></div>
+  <h2 style="margin-top:14px">Tests</h2>
+  <div>Forcer la salle (projecteurs + son) :
+    <button onclick="salle('Salle1_Prehistoire')">1</button><button onclick="salle('Salle2_Japon')">2</button>
+    <button onclick="salle('Salle3_Vampire')">3</button><button onclick="salle('Salle4_Futur')">4</button></div>
+  <div>Envoyer le casque dans la salle :
+    <button onclick="aller('Salle1_Prehistoire')">1</button><button onclick="aller('Salle2_Japon')">2</button>
+    <button onclick="aller('Salle3_Vampire')">3</button><button onclick="aller('Salle4_Futur')">4</button></div>
+</section>
+<section>
+  <h2>Carnet du visiteur</h2>
+  <ul id="carnet"></ul>
+</section>
+<section>
+  <h2>Journal</h2>
+  <div id="journal"></div>
+</section>
+</main>
+<audio id="ambiance" loop></audio>
+<script src="commun.js"></script>
+<script>
+let catalogue = {}, salleCourante = null, sonActif = false, casqueVu = 0;
+const $ = id => document.getElementById(id);
+medias().then(c => catalogue = c);
+
+function log(t) { const j = $('journal'); j.innerHTML = `<div>${new Date().toLocaleTimeString()} ${t}</div>` + j.innerHTML; }
+function proj(n, mode) { envoyer({ type: 'projecteur', n, mode }); }
+function salle(s) { envoyer({ type: 'salle', salle: s }); }
+function aller(s) { envoyer({ type: 'casque', commande: { type: 'aller', scene: s } }); log('→ casque : aller ' + s); }
+function rappel(t) { $('rappel').textContent = t; }
+function fait(id, oui = true) { $(id).classList.toggle('faite', oui); }
+const attendre = ms => new Promise(r => setTimeout(r, ms));
+
+function accueil() { proj(1, 'cercle'); proj(2, 'noir'); fait('e1'); rappel('Le cercle clignote : le visiteur doit s\'y placer.'); log('Accueil : cercle au sol'); }
+async function visiteurDansLeCercle() {
+  fait('e2'); rappel('');
+  proj(1, 'lumiere'); log('Projecteur 1 allumé'); await attendre(2000);
+  proj(2, 'lumiere'); log('Projecteur 2 allumé'); await attendre(2000);
+  // Le plafond n'est pas encore piloté par le PC : rappel pour la personne en régie
+  rappel('Allume l\'éclairage du plafond, puis apporte le casque.'); log('Plafond : à allumer à la main (pas encore piloté)');
+}
+function casqueDonne() {
+  fait('e3'); rappel('');
+  proj(1, 'salle'); proj(2, 'salle'); log('Partie lancée : les projecteurs suivent le casque');
+}
+function reset() {
+  envoyer({ type: 'casque', commande: { type: 'reset' } });
+  proj(1, 'noir'); proj(2, 'noir'); ['e1', 'e2', 'e3'].forEach(e => fait(e, false));
+  rappel('Éteins le plafond. Pense à remettre les objets en place.');
+  $('carnet').innerHTML = ''; log('Reset envoyé');
+}
+
+$('son').onclick = () => { sonActif = true; $('son').textContent = 'Son activé'; jouerAmbiance(); };
+function jouerAmbiance() {
+  const a = $('ambiance'), f = ((catalogue[salleCourante]) || []).find(x => /^ambiance\./i.test(x));
+  if (!sonActif || !f) { a.pause(); return; }
+  const src = `/medias/${salleCourante}/${f}`;
+  if (!a.src.endsWith(encodeURI(src))) { a.src = src; a.play().catch(() => {}); }
+}
+function changerSalle(s) { if (!s || s === salleCourante) return; salleCourante = s; $('tSalle').textContent = s; jouerAmbiance(); }
+
+connecter(m => {
+  if (m.type === 'etat') { changerSalle(m.etat.salle); $('m1').textContent = m.etat.projecteurs[1]; $('m2').textContent = m.etat.projecteurs[2]; }
+  if (m.type === 'projecteur') $('m' + m.n).textContent = m.mode;
+  if (m.type === 'salle') changerSalle(m.salle);
+  if (m.type === 'casque') {
+    casqueVu = Date.now();
+    const msg = m.message;
+    if (msg.type === 'salle') changerSalle(msg.salle);
+    if (msg.type === 'carnet') $('carnet').innerHTML += `<li>${msg.id}</li>`;
+    if (msg.type !== 'present') log('casque : ' + JSON.stringify(msg));
+  }
+}, ok => $('pWeb').classList.toggle('ok', ok));
+
+setInterval(() => {
+  const ok = Date.now() - casqueVu < 6000;
+  $('pCasque').classList.toggle('ok', ok);
+  $('tCasque').textContent = casqueVu ? (ok ? 'Casque connecté' : 'Casque perdu depuis ' + Math.round((Date.now() - casqueVu) / 1000) + ' s') : 'Casque : jamais vu';
+}, 1000);
+</script></body></html>

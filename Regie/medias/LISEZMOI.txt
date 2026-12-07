@@ -1,0 +1,10 @@
+Un dossier par salle, avec le nom exact de la scène Unity :
+  Salle1_Prehistoire/  Salle2_Japon/  Salle3_Vampire/  Salle4_Futur/
+
+Dans chaque dossier (tout est facultatif) :
+  projecteur1.jpg (ou .png / .mp4)  image du mur 1 pendant la salle
+  projecteur2.jpg (ou .png / .mp4)  image du mur 2
+  ambiance.mp3 (ou .ogg / .wav)     son d'ambiance en boucle sur les enceintes
+
+Sans fichier, le projecteur affiche « image à venir ».
+Les fichiers lourds (WAV, vidéos) restent sur le Google Drive : ici, des versions légères.

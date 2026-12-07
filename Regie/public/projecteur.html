@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Projecteur</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none;font-family:sans-serif}
+  #scene{position:absolute;inset:0;transition:opacity 1.5s}
+  #scene img,#scene video{width:100%;height:100%;object-fit:cover}
+  #cercle{position:absolute;left:50%;top:50%;width:38vmin;height:38vmin;margin:-19vmin 0 0 -19vmin;border-radius:50%;
+          background:radial-gradient(circle,#fff6e0 0%,#ffe3a8 55%,rgba(255,220,150,0) 72%);opacity:0;transition:opacity .45s}
+  #info{position:absolute;bottom:2vh;left:2vw;color:#555;font-size:14px}
+  .vide{display:flex;align-items:center;justify-content:center;height:100%;color:#888;font-size:4vmin;text-align:center}
+</style></head>
+<body>
+<div id="scene"></div><div id="cercle"></div><div id="info"></div>
+<script src="commun.js"></script>
+<script>
+const n = new URLSearchParams(location.search).get('n') || '1';
+const scene = document.getElementById('scene'), cercle = document.getElementById('cercle'), info = document.getElementById('info');
+let catalogue = {}, salle = null, mode = 'noir', timers = [];
+document.title = 'Projecteur ' + n;
+document.body.onclick = () => document.documentElement.requestFullscreen?.();
+
+function stop() { timers.forEach(clearTimeout); timers = []; }
+function afficher() {
+  stop();
+  cercle.style.opacity = 0;
+  scene.style.opacity = 1;
+  scene.innerHTML = '';
+  if (mode === 'noir') { scene.style.opacity = 0; }
+  else if (mode === 'lumiere') { scene.style.background = '#fff4dc'; }
+  else if (mode === 'cercle') {
+    scene.style.background = '#000';
+    // 3 clignotements puis cercle allumé fixe (le visiteur doit s'y placer)
+    for (let i = 0; i < 3; i++) {
+      timers.push(setTimeout(() => cercle.style.opacity = 1, i * 1100));
+      timers.push(setTimeout(() => cercle.style.opacity = 0, i * 1100 + 550));
+    }
+    timers.push(setTimeout(() => cercle.style.opacity = 1, 3 * 1100));
+  }
+  else if (mode === 'salle') {
+    scene.style.background = '#000';
+    const fichiers = (salle && catalogue[salle]) || [];
+    const f = fichiers.find(x => x.toLowerCase().startsWith('projecteur' + n + '.'));
+    if (!f) scene.innerHTML = `<div class="vide">${salle || 'Aucune salle'}<br>projecteur ${n}<br>(image à venir)</div>`;
+    else if (/\.mp4$/i.test(f)) scene.innerHTML = `<video src="/medias/${salle}/${f}" autoplay loop muted></video>`;
+    else scene.innerHTML = `<img src="/medias/${salle}/${f}">`;
+  }
+  info.textContent = `P${n} · ${mode}${salle ? ' · ' + salle : ''}`;
+}
+
+medias().then(c => { catalogue = c; afficher(); });
+connecter(m => {
+  if (m.type === 'etat') { salle = m.etat.salle; mode = m.etat.projecteurs[n] || 'noir'; afficher(); }
+  if (m.type === 'projecteur' && String(m.n) === n) { mode = m.mode; afficher(); }
+  if (m.type === 'salle') { salle = m.salle; if (mode === 'salle') afficher(); }
+  if (m.type === 'casque' && m.message.type === 'salle') { salle = m.message.salle; if (mode === 'salle') afficher(); }
+});
+</script></body></html>
