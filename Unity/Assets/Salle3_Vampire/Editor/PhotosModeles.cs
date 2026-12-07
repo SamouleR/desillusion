@@ -24,11 +24,12 @@ public static class PhotosModeles
 
         foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
         {
-            if (!t.name.StartsWith("Modèle ")) continue;
+            bool accessoire = t.name == "Mouchoir (frère malade)" || t.name == "Lame de verre";
+            if (!t.name.StartsWith("Modèle ") && !accessoire) continue;
             var rs = t.GetComponentsInChildren<Renderer>();
             if (rs.Length == 0) continue;
             var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
-            float d = b.extents.magnitude * 3.2f;
+            float d = Mathf.Max(b.extents.magnitude * 3.2f, 0.25f);
             // Vue depuis le centre de la pièce, vue de dessus, vue de côté
             var versCentre = (new Vector3(0, 1.6f, 0) - b.center).normalized;
             var dirs = new[] { versCentre, Vector3.up + versCentre * 0.01f, Vector3.Cross(Vector3.up, versCentre).normalized };
@@ -43,7 +44,7 @@ public static class PhotosModeles
                 var tex = new Texture2D(512, 512, TextureFormat.RGB24, false);
                 tex.ReadPixels(new Rect(0, 0, 512, 512), 0, 0); tex.Apply();
                 RenderTexture.active = null;
-                File.WriteAllBytes(Path.Combine(dossier, $"{t.name.Substring(7)}_{noms[i]}.png"), tex.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(dossier, $"{(accessoire ? t.name.Split(' ')[0] : t.name.Substring(7))}_{noms[i]}.png"), tex.EncodeToPNG());
                 Object.DestroyImmediate(tex);
             }
         }

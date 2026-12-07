@@ -157,7 +157,10 @@ public static class GreyboxCrypte
         Attrapable(mouchoir, 0.05f);
         var lame = Cube("Lame de verre", labo, new Vector3(1.1f, 0.835f, -0.02f), new Vector3(0.03f, 0.006f, 0.08f), verre);
         Attrapable(lame, 0.02f);
-        lame.AddComponent<LameMicroscope>().mouchoir = mouchoir.transform;
+        var lameComp = lame.AddComponent<LameMicroscope>();
+        lameComp.mouchoir = mouchoir.transform;
+        AccessoiresSalle3.Mouchoir(mouchoir);
+        AccessoiresSalle3.Lame(lame, lameComp);
 
         // Platine du microscope : accepte la lame préparée
         var platine = new GameObject("Platine (pose de la lame)");
