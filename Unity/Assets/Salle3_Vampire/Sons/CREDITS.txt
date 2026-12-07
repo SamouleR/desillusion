@@ -1,1 +1,4 @@
 Vent_provisoire.wav : son généré par script (bruit filtré), libre de droits. Provisoire, à remplacer par un vrai son d'ambiance.
+Voix/01_Lieu.wav, 02_Famille.wav et 03_Village.wav : Adrien, voix du narrateur.
+Voix/04_Pere.wav : Martin Dupont Intime, voix du père.
+Les quatre répliques ont été générées avec ElevenLabs (Eleven Multilingual v2). Niveaux harmonisés, export mono pour Unity.

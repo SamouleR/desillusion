@@ -19,6 +19,8 @@ public class ArriveeSalle3 : MonoBehaviour
     public float dureeParPhrase = 6.5f;
     [Tooltip("Voix ou son d'intro, facultatif")]
     public AudioSource sonIntro;
+    public AudioSource narrateur;
+    public AudioClip[] voixPhrases;
     public AideSalle3 aide;
 
     Material matNoir;
@@ -48,11 +50,23 @@ public class ArriveeSalle3 : MonoBehaviour
         }
         Destroy(quad);
 
-        foreach (var p in phrases)
+        for (int i = 0; i < phrases.Length; i++)
         {
+            string p = phrases[i];
             if (string.IsNullOrEmpty(p)) continue;
-            TexteDevantJoueur.Afficher(p, dureeParPhrase - 1.3f);
-            yield return new WaitForSeconds(dureeParPhrase);
+            var clip = voixPhrases != null && i < voixPhrases.Length ? voixPhrases[i] : null;
+            if (narrateur == null || clip == null)
+            {
+                TexteDevantJoueur.Afficher(p, dureeParPhrase - 1.3f);
+                yield return new WaitForSeconds(dureeParPhrase);
+                continue;
+            }
+
+            float duree = Mathf.Max(3.2f, clip.length + 1.25f);
+            TexteDevantJoueur.Afficher(p, duree - 0.8f, animer: false);
+            narrateur.clip = clip;
+            narrateur.Play();
+            yield return new WaitForSeconds(duree);
         }
 
         if (aide != null) aide.actif = true;

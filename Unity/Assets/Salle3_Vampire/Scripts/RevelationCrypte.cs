@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 /// Phases 4 et sortie de la salle 3.
 /// - Quand les bacilles ont été vus : les cartes d'explication apparaissent.
 /// - Quand les 3 cartes sont justes : l'esprit se dissout, le corps devient une planche,
-///   la voix du père change (texte pour l'instant), la salle est terminée.
+///   le père prend la parole avant la sortie.
 /// - Puis des particules bleues entourent le joueur et la salle 4 se charge.
 /// </summary>
 public class RevelationCrypte : MonoBehaviour
@@ -18,6 +18,7 @@ public class RevelationCrypte : MonoBehaviour
     public Renderer corps;
     public Color couleurPlanche = new Color(0.93f, 0.88f, 0.75f);
     public Transform positionPhrase;
+    public AudioSource voixPere;
     public string phraseFinale = "« Ce n'est pas elle...\nc'est en nous. »";
     public string sceneSuivante = "Salle4_Futur";
     public float attenteAvantSortie = 6f;
@@ -71,19 +72,28 @@ public class RevelationCrypte : MonoBehaviour
             corps.SetPropertyBlock(bloc);
         }
 
-        // la voix du père change (texte en attendant l'enregistrement)
+        bool avecVoix = voixPere != null && voixPere.clip != null;
         if (positionPhrase != null)
         {
             var parchemin = Parchemin.Creer(null, positionPhrase.position, phraseFinale, 0.9f, 0.7f);
             parchemin.lettresParSeconde = 18f; // lentement : c'est la phrase finale
             parchemin.FaireFaceAuJoueur();
-            parchemin.Montrer();
+            parchemin.Montrer(animer: !avecVoix);
+        }
+
+        float tempsRestant = attenteAvantSortie;
+        if (avecVoix)
+        {
+            voixPere.Play();
+            float duree = voixPere.clip.length + 0.25f;
+            yield return new WaitForSeconds(duree);
+            tempsRestant = Mathf.Max(0.35f, tempsRestant - duree);
         }
 
         var salle = FindFirstObjectByType<Salle>();
         if (salle != null) salle.Terminer();
 
-        yield return new WaitForSeconds(attenteAvantSortie);
+        yield return new WaitForSeconds(tempsRestant);
 
         // sortie : particules bleues autour du joueur, puis salle 4
         if (Camera.main != null) CreerParticules(Camera.main.transform.position);

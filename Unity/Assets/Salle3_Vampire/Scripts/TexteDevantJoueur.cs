@@ -12,14 +12,14 @@ public class TexteDevantJoueur : MonoBehaviour
     Parchemin parchemin;
     Coroutine cycle;
 
-    public static void Afficher(string texte, float duree = 6f, Color? couleur = null)
+    public static void Afficher(string texte, float duree = 6f, Color? couleur = null, bool animer = true)
     {
         if (instance == null)
         {
             instance = new GameObject("Texte devant le joueur").AddComponent<TexteDevantJoueur>();
             instance.parchemin = Parchemin.Creer(instance.transform, Vector3.zero, "", 0.6f, 0.42f);
         }
-        instance.Montrer(texte, duree);
+        instance.Montrer(texte, duree, animer);
     }
 
     public static void Cacher()
@@ -29,14 +29,15 @@ public class TexteDevantJoueur : MonoBehaviour
         instance.parchemin.Cacher(0.3f);
     }
 
-    void Montrer(string texte, float duree)
+    void Montrer(string texte, float duree, bool animer)
     {
         if (cycle != null) StopCoroutine(cycle);
         Placer();
         parchemin.gameObject.SetActive(true);
         parchemin.Ecrire(texte, false);
-        parchemin.Montrer();
-        cycle = StartCoroutine(Cycle(duree + texte.Length / parchemin.lettresParSeconde));
+        parchemin.Montrer(animer);
+        float tempsEcriture = animer ? texte.Length / parchemin.lettresParSeconde : 0f;
+        cycle = StartCoroutine(Cycle(duree + tempsEcriture));
     }
 
     void Placer()

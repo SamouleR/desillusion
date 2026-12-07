@@ -81,11 +81,13 @@ public class Parchemin : MonoBehaviour
         if (animer && gameObject.activeInHierarchy) Montrer();
     }
 
-    public void Montrer()
+    public void Montrer() => Montrer(true);
+
+    public void Montrer(bool animer)
     {
         gameObject.SetActive(true);
         if (anim != null) StopCoroutine(anim);
-        anim = StartCoroutine(Apparaitre());
+        anim = StartCoroutine(Apparaitre(animer));
     }
 
     public void Cacher(float duree = 0.6f)
@@ -107,12 +109,13 @@ public class Parchemin : MonoBehaviour
         }
     }
 
-    IEnumerator Apparaitre()
+    IEnumerator Apparaitre(bool animer)
     {
         Alpha = 0f;
-        tmp.maxVisibleCharacters = 0;
+        tmp.maxVisibleCharacters = animer ? 0 : int.MaxValue;
         for (float a = 0; a < 1f; a += Time.deltaTime / 0.35f) { Alpha = a; yield return null; }
         Alpha = 1f;
+        if (!animer) yield break;
         tmp.ForceMeshUpdate();
         int total = tmp.textInfo.characterCount;
         for (float n = 0; n < total; n += Time.deltaTime * lettresParSeconde)

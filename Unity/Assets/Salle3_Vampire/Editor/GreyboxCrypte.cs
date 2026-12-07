@@ -179,6 +179,8 @@ public static class GreyboxCrypte
         phrase.transform.SetParent(root, false);
         phrase.transform.position = new Vector3(0, 1.6f, 1.3f);
         revel.positionPhrase = phrase.transform;
+        revel.voixPere = SourceVoix(phrase.transform, 0.72f);
+        revel.voixPere.clip = ChargerVoix("04_Pere");
 
         // Torche provisoire sur son support, au départ du joueur (la lanterne est abandonnée)
         TorcheEtSupports.Creer(root);
@@ -241,7 +243,11 @@ public static class GreyboxCrypte
                 aideVague = "Chaque signe a une explication.\nLe tableau attend.",
                 aideClaire = "Place chaque carte à côté du signe qu’elle explique :\nbouche, ventre, ongles." },
         };
-        root.gameObject.AddComponent<ArriveeSalle3>().aide = aide;
+        var arrivee = root.gameObject.AddComponent<ArriveeSalle3>();
+        arrivee.aide = aide;
+        var voix = Groupe("Voix du narrateur", root);
+        arrivee.narrateur = SourceVoix(voix, 0f);
+        arrivee.voixPhrases = new[] { ChargerVoix("01_Lieu"), ChargerVoix("02_Famille"), ChargerVoix("03_Village") };
 
         var vent = new GameObject("Son : vent par la porte");
         vent.transform.SetParent(root, false);
@@ -267,6 +273,26 @@ public static class GreyboxCrypte
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         Debug.Log("[Salle 3] Greybox de la crypte générée.");
+    }
+
+    static AudioClip ChargerVoix(string nom)
+    {
+        string chemin = $"Assets/Salle3_Vampire/Sons/Voix/{nom}";
+        return AssetDatabase.LoadAssetAtPath<AudioClip>(chemin + ".mp3") ??
+               AssetDatabase.LoadAssetAtPath<AudioClip>(chemin + ".wav");
+    }
+
+    static AudioSource SourceVoix(Transform parent, float spatialisation)
+    {
+        var source = parent.gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.volume = 0.94f;
+        source.spatialBlend = spatialisation;
+        source.rolloffMode = AudioRolloffMode.Linear;
+        source.minDistance = 1.15f;
+        source.maxDistance = 3.8f;
+        source.dopplerLevel = 0f;
+        return source;
     }
 
     static void CreerMateriaux()
