@@ -61,7 +61,7 @@ public static class FenetreSalle3
         nuit.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
         LumiereDeLune(g);
-        Rayon(g);
+        // Rayon(g); // retiré : le faisceau visible faisait une plaque grise peu crédible (la lune éclaire quand même le cercueil)
         Poussiere(g);
     }
 

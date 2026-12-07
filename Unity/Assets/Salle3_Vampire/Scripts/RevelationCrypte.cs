@@ -5,7 +5,8 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Phases 4 et sortie de la salle 3.
-/// - Quand les bacilles ont été vus : les cartes d'explication apparaissent.
+/// - Quand les bacilles ont été vus ET que l'enquête est complète (corps, registre, froid) :
+///   les cartes d'explication apparaissent sous le tableau, avec un message pour y aller.
 /// - Quand les 3 cartes sont justes : l'esprit se dissout, le corps devient une planche,
 ///   le père prend la parole avant la sortie.
 /// - Puis des particules bleues entourent le joueur et la salle 4 se charge.
@@ -22,8 +23,12 @@ public class RevelationCrypte : MonoBehaviour
     public string phraseFinale = "« Ce n'est pas elle...\nc'est en nous. »";
     public string sceneSuivante = "Salle4_Futur";
     public float attenteAvantSortie = 6f;
+    [Tooltip("Entrées du carnet nécessaires avant que les cartes apparaissent")]
+    public string[] indicesRequis = { "vampire_corps_examine", "vampire_registre", "vampire_froid", "vampire_bacilles_vus" };
+    [Tooltip("Son joué quand les cartes apparaissent, facultatif")]
+    public AudioSource sonCartes;
 
-    bool revele;
+    bool revele, cartesMontrees;
 
     void Awake()
     {
@@ -44,7 +49,20 @@ public class RevelationCrypte : MonoBehaviour
 
     void SurCarnet(string id)
     {
-        if (id == "vampire_bacilles_vus" && cartes != null) cartes.SetActive(true);
+        if (cartesMontrees || cartes == null) return;
+        bool complet = true;
+        foreach (var r in indicesRequis) if (!Carnet.Contient(r)) complet = false;
+        if (complet)
+        {
+            cartesMontrees = true;
+            cartes.SetActive(true);
+            if (sonCartes != null) sonCartes.Play();
+            Carnet.Ajouter("vampire_cartes");
+            TexteDevantJoueur.Afficher("Tu as tous les indices.\nSur le tableau du médecin, place chaque carte\nface au signe qu'elle explique.", 7f);
+            Debug.Log("[Salle 3] Toutes les pièces sont réunies : les cartes apparaissent.");
+        }
+        else if (id == "vampire_bacilles_vus")
+            TexteDevantJoueur.Afficher("Des bacilles... mais il manque encore des indices.\nOuvre ton carnet (bouton X).", 6f);
     }
 
     void SurCarte(SocketCarte _)

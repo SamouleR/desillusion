@@ -88,10 +88,12 @@ public static class GreyboxCrypte
         rbLoupe.mass = 0.3f;
         rbLoupe.interpolation = RigidbodyInterpolation.Interpolate;
         rbLoupe.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+        rbLoupe.isKinematic = true; // rangée dans la sacoche : elle ne bouge pas avant d'être prise
         var grabLoupe = loupeGo.AddComponent<XRGrabInteractable>();
         grabLoupe.attachTransform = manche.transform;
         grabLoupe.movementType = XRBaseInteractable.MovementType.VelocityTracking;
         grabLoupe.throwOnDetach = false;
+        loupeGo.AddComponent<LibererApresPrise>();
         var loupe = loupeGo.AddComponent<Loupe>();
         loupe.verre = verreGo.transform;
         loupe.materiauImage = MatImageLoupe();
@@ -117,21 +119,21 @@ public static class GreyboxCrypte
         indRegistre.idCarnet = "vampire_registre";
         indRegistre.phrase = "Trois morts dans la même famille.\nToux, amaigrissement.";
         indRegistre.aAfficher = lettres;
+        AjouterSon(livre, "PageTourne", 0.7f);
+        foreach (var lf in lettres.GetComponentsInChildren<LettreFamille>(true)) AjouterSon(lf.gameObject, "PapierPrise", 0.6f);
 
-        // 3. Thermomètre au mur, près de la porte
+        // 3. Thermomètre vissé au mur sud, près de la porte (il ne se décroche pas : on le touche pour lire)
         var froid = Groupe("3 Thermomètre", root);
-        var thermo = Cube("Thermomètre", froid, new Vector3(-1.57f, 1.4f, -1.1f), new Vector3(0.04f, 0.3f, 0.06f), interactif);
-        var rbThermo = thermo.AddComponent<Rigidbody>();
-        rbThermo.isKinematic = true;
-        rbThermo.mass = 0.2f;
-        rbThermo.interpolation = RigidbodyInterpolation.Interpolate;
-        var grabThermo = thermo.AddComponent<XRGrabInteractable>();
-        grabThermo.movementType = XRBaseInteractable.MovementType.VelocityTracking;
-        grabThermo.throwOnDetach = false;
+        var thermo = Cube("Thermomètre", froid, new Vector3(-1.05f, 1.42f, -1.575f), new Vector3(0.04f, 0.3f, 0.06f), interactif);
+        thermo.transform.rotation = Quaternion.Euler(0, -90f, 0); // face vers la pièce (+Z)
+        thermo.AddComponent<XRSimpleInteractable>();
         var indThermo = thermo.AddComponent<IndiceObjet>();
         indThermo.idCarnet = "vampire_froid";
-        indThermo.phrase = "-8 °C dans la crypte.";
-        indThermo.libererApresPrise = true;
+        indThermo.phrase = "-8 °C\nIl gèle dans la crypte.";
+        indThermo.hauteurTexte = 0.05f;
+        indThermo.decalageTexte = new Vector3(0.28f, 0f, 0.32f); // à côté, loin du mur : lisible même de biais
+        indThermo.largeurTexte = 0.38f;
+        indThermo.tailleTexte = 0.5f;
 
         // 4. Table de labo à l'est
         var labo = Groupe("4 Laboratoire", root);
@@ -147,23 +149,19 @@ public static class GreyboxCrypte
         lameComp.mouchoir = mouchoir.transform;
         AccessoiresSalle3.Mouchoir(mouchoir);
         AccessoiresSalle3.Lame(lame, lameComp);
+        AjouterSon(mouchoir, "PapierFroisse", 0.45f);
+        AjouterSon(lame, "VerreClink", 0.35f);
 
         var vueMicro = MicroscopeSalle3.Poser(modeleMicroscope, labo, new Vector3(1.14f, 0.825f, 0.25f));
         var bougeoir = PetitsObjetsSalle3.Appliquer(labo, cercueil);
         PapiersSalle3.PoserFiche(labo);
         var lumBougie = Lumiere("Lumière bougie", bougeoir, new Vector3(0, 0.196f, 0),
             new Color(1f, 0.62f, 0.3f), 0.45f, 1.6f);
+        vueMicro.platine.sonPose = ChargerSon("MicroscopeClic");
+        SonEnBoucle("Son : bougie", bougeoir, new Vector3(0, 0.19f, 0), "Bougie", 0.18f, 0.3f, 1.8f);
 
-        // Fin de l'enquête : la table de labo s'éclaire
-        var spot = new GameObject("Lumière labo (fin d'enquête)");
-        spot.transform.SetParent(labo, false);
-        spot.transform.position = new Vector3(1.2f, 2.3f, 0.1f);
-        spot.transform.rotation = Quaternion.Euler(90f, 0, 0);
-        var ls = spot.AddComponent<Light>();
-        ls.type = LightType.Spot; ls.spotAngle = 50f; ls.range = 3f; ls.intensity = 1.4f;
-        ls.color = new Color(1f, 0.85f, 0.6f); ls.shadows = LightShadows.None;
-        var enqueteCrypte = root.gameObject.AddComponent<EnqueteCrypte>();
-        enqueteCrypte.aActiver = spot;
+        // Fin de l'enquête : plus de spot qui s'allume (pas d'électricité en 1892), le carnet et les textes guident
+        root.gameObject.AddComponent<EnqueteCrypte>();
 
         var illusion = EspritSalle3.Poser(cercueil, lumBougie, vueMicro);
 
@@ -184,6 +182,15 @@ public static class GreyboxCrypte
 
         // Torche provisoire sur son support, au départ du joueur (la lanterne est abandonnée)
         TorcheEtSupports.Creer(root);
+        XRGrabInteractable grabTorche = null;
+        foreach (var g in root.GetComponentsInChildren<XRGrabInteractable>(true))
+            if (g.name == "Torche (à ramasser)") grabTorche = g;
+        if (grabTorche != null) SonEnBoucle("Son : feu de la torche", grabTorche.transform, Vector3.up * 0.3f, "FeuTorche", 0.28f, 0.4f, 3.5f);
+        var carnet = root.gameObject.AddComponent<CarnetSalle3>();
+        carnet.torche = grabTorche;
+        carnet.loupe = grabLoupe;
+        revel.sonCartes = SourceVoix(tableau.transform, 0.8f);
+        revel.sonCartes.clip = ChargerSon("PageTourne");
 
         // Brume et neige : simples repères pour plus tard
         Marqueur("Neige qui entre par la porte (particules)", root, new Vector3(0, 0.1f, -1.4f));
@@ -219,29 +226,48 @@ public static class GreyboxCrypte
 
         // Arrivée (fondu depuis le noir + intro), aide progressive et son d'ambiance
         var aide = root.gameObject.AddComponent<AideSalle3>();
+        aide.delaiNiveau1 = 45f;
+        aide.delaiNiveau2 = 90f;
+        aide.delaiNiveau3 = 135f;
+        aide.materiauPoussieres = HabillageCrypte.MatParticules("GB_PoussieresAide", HabillageCrypte.TextureDouce());
         aide.etapes = new[]
         {
-            new AideSalle3.Etape { nom = "Examiner le corps", idTermine = "vampire_corps_examine", cibles = new[] { loupeGo },
-                aideVague = "Le médecin n'est pas venu les mains vides.\nSa sacoche est restée près du cercueil.",
-                aideClaire = "Prends la loupe et regarde de près\nla bouche, le ventre et les mains du corps." },
+            new AideSalle3.Etape { nom = "Prendre la torche", idTermine = "vampire_torche_prise", cibles = new[] { grabTorche != null ? grabTorche.gameObject : null },
+                objectif = "Prendre la torche accrochée au mur.",
+                aideVague = "Il fait trop noir pour enquêter.\nUne flamme brûle près de toi.",
+                aideClaire = "Attrape la torche accrochée au mur, à ta droite.\nAppuie une fois sur la gâchette pour la prendre." },
+            new AideSalle3.Etape { nom = "Prendre la loupe", idTermine = "vampire_loupe_prise", cibles = new[] { loupeGo },
+                objectif = "Trouver un instrument pour examiner le corps.",
+                aideVague = "Le médecin n'est pas venu les mains vides.\nSa sacoche est ouverte au pied du cercueil.",
+                aideClaire = "Prends la loupe rangée dans la sacoche,\npar terre, devant le cercueil." },
+            new AideSalle3.Etape { nom = "Examiner le corps", idTermine = "vampire_corps_examine", cibles = new[] { corps.gameObject },
+                objectif = "Examiner le corps à la loupe : bouche, ventre, mains.",
+                aideVague = "Les villageois parlent de trois signes.\nRegarde le corps de près, à travers la loupe.",
+                aideClaire = "Tiens la loupe au-dessus de la bouche, du ventre,\npuis des mains du corps, une seconde chacun." },
             new AideSalle3.Etape { nom = "Lire le registre", idTermine = "vampire_registre", cibles = new[] { livre },
+                objectif = "Comprendre ce qui est arrivé à cette famille.",
                 aideVague = "Quelqu'un a noté chaque mort de cette famille.",
-                aideClaire = "Touche le registre posé sur le pupitre." },
+                aideClaire = "Touche le registre posé sur le pupitre, contre le mur." },
             new AideSalle3.Etape { nom = "Le froid", idTermine = "vampire_froid", cibles = new[] { thermo },
+                objectif = "Comprendre pourquoi le corps est si bien conservé.",
                 aideVague = "Pourquoi le corps est-il si bien conservé ?\nRegarde près de la porte.",
-                aideClaire = "Prends le thermomètre accroché au mur, près de la porte." },
+                aideClaire = "Touche le thermomètre fixé au mur, près de la porte." },
             new AideSalle3.Etape { nom = "Préparer la lame", idTermine = "vampire_lame_preparee", cibles = new[] { mouchoir, lame },
+                objectif = "Chercher la maladie chez les vivants : le mouchoir du frère.",
                 aideVague = "Le frère tousse encore.\nSon mouchoir est resté sur la table.",
-                aideClaire = "Frotte la lame de verre avec le mouchoir taché." },
+                aideClaire = "Prends le mouchoir et la lame de verre,\npuis frotte l'un contre l'autre." },
             new AideSalle3.Etape { nom = "Poser la lame", idTermine = "vampire_lame_posee", cibles = new[] { vueMicro.platine.gameObject },
+                objectif = "Observer la lame au microscope.",
                 aideVague = "La lame est prête.\nIl faut un instrument pour voir plus petit.",
                 aideClaire = "Pose la lame préparée sous le microscope." },
             new AideSalle3.Etape { nom = "Mise au point", idTermine = "vampire_bacilles_vus", cibles = new[] { vueMicro.molette.gameObject },
+                objectif = "Regarder dans le microscope et faire la mise au point.",
                 aideVague = "Approche ton œil de l'oculaire.",
-                aideClaire = "Regarde dans l'oculaire et tourne la molette\njusqu'à ce que l'image soit nette." },
+                aideClaire = "Penche-toi sur l'oculaire et tourne la molette\njusqu'à ce que l'image soit nette." },
             new AideSalle3.Etape { nom = "Le tableau", idTermine = "vampire_revelation", cibles = new[] { tableau.gameObject },
-                aideVague = "Chaque signe a une explication.\nLe tableau attend.",
-                aideClaire = "Place chaque carte à côté du signe qu’elle explique :\nbouche, ventre, ongles." },
+                objectif = "Associer chaque signe à sa vraie cause sur le tableau.",
+                aideVague = "Chaque signe a une explication.\nLe tableau du médecin attend.",
+                aideClaire = "Place chaque carte en face du signe qu'elle explique :\nbouche, ventre, ongles." },
         };
         var arrivee = root.gameObject.AddComponent<ArriveeSalle3>();
         arrivee.aide = aide;
@@ -254,8 +280,8 @@ public static class GreyboxCrypte
         vent.transform.localPosition = new Vector3(0, 1.3f, -1.6f);
         var sonVent = vent.AddComponent<AudioSource>();
         const string cheminVent = "Assets/Salle3_Vampire/Sons/Vent_provisoire.wav";
-        AssetDatabase.ImportAsset(cheminVent);
-        sonVent.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(cheminVent);
+        sonVent.clip = ChargerSon("Vent");
+        if (sonVent.clip == null) { AssetDatabase.ImportAsset(cheminVent); sonVent.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(cheminVent); }
         if (sonVent.clip == null) Debug.LogWarning("[Salle 3] Son de vent introuvable : " + cheminVent);
         else Debug.Log("[Salle 3] Son de vent branché.");
         sonVent.loop = true;
@@ -265,6 +291,18 @@ public static class GreyboxCrypte
         sonVent.rolloffMode = AudioRolloffMode.Linear;
         sonVent.minDistance = 1f;
         sonVent.maxDistance = 8f;
+
+        // Musique d'ambiance dans le casque (provisoire : à remplacer par le thème de Jayson, ou à jouer par la régie)
+        var musique = ChargerSon("Musique");
+        if (musique != null)
+        {
+            var m = Groupe("Son : musique d'ambiance", root).gameObject.AddComponent<AudioSource>();
+            m.clip = musique; m.loop = true; m.playOnAwake = true; m.volume = 0.22f; m.spatialBlend = 0f;
+        }
+
+        // Bibliothèque et sacoche du médecin (la loupe est rangée dedans)
+        BibliothequeSalle3.Poser(root);
+        SacocheSalle3.Poser(cercueil, loupeGo.transform);
 
         HabillageCrypte.Appliquer(root);
         ModelesSketchfab.Appliquer(root);
@@ -280,6 +318,38 @@ public static class GreyboxCrypte
         string chemin = $"Assets/Salle3_Vampire/Sons/Voix/{nom}";
         return AssetDatabase.LoadAssetAtPath<AudioClip>(chemin + ".mp3") ??
                AssetDatabase.LoadAssetAtPath<AudioClip>(chemin + ".wav");
+    }
+
+    const string DossierSons = "Assets/Salle3_Vampire/Sons/Ambiance";
+
+    /// <summary>Son libre de droits rangé dans Sons/Ambiance (mp3 ou wav). Null s'il n'y est pas encore.</summary>
+    static AudioClip ChargerSon(string nom)
+    {
+        var c = AssetDatabase.LoadAssetAtPath<AudioClip>($"{DossierSons}/{nom}.mp3") ??
+                AssetDatabase.LoadAssetAtPath<AudioClip>($"{DossierSons}/{nom}.wav");
+        if (c == null) Debug.LogWarning($"[Salle 3] Son absent (pas grave, le jeu marche sans) : {DossierSons}/{nom}");
+        return c;
+    }
+
+    static void AjouterSon(GameObject objet, string nom, float volume)
+    {
+        var clip = ChargerSon(nom);
+        if (clip == null || objet == null || objet.GetComponent<XRBaseInteractable>() == null) return;
+        var s = objet.AddComponent<SonInteraction>();
+        s.clip = clip;
+        s.volume = volume;
+    }
+
+    static void SonEnBoucle(string nom, Transform parent, Vector3 pos, string son, float volume, float min, float max)
+    {
+        var clip = ChargerSon(son);
+        if (clip == null) return;
+        var go = new GameObject(nom);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = pos;
+        var a = go.AddComponent<AudioSource>();
+        a.clip = clip; a.loop = true; a.playOnAwake = true; a.volume = volume;
+        a.spatialBlend = 1f; a.rolloffMode = AudioRolloffMode.Linear; a.minDistance = min; a.maxDistance = max; a.dopplerLevel = 0f;
     }
 
     static AudioSource SourceVoix(Transform parent, float spatialisation)

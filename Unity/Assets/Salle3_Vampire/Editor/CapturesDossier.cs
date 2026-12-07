@@ -42,6 +42,11 @@ public static class CapturesDossier
             new Vector3(1.26f, 0.93f, 0.22f), 55f, false, intensiteLumiere: 0.8f);
         Prendre(dossier, "15_sacoche_et_loupe", new Vector3(-0.26f, 0.76f, -0.19f),
             new Vector3(-0.53f, 0.19f, 0.45f), 47f, false, intensiteLumiere: 0.95f);
+        Prendre(dossier, "27_bibliotheque", new Vector3(-0.35f, 1.45f, -0.75f), new Vector3(-1.5f, 0.95f, -0.97f), 55f, false, intensiteLumiere: 1.2f);
+        Prendre(dossier, "28_titres_livres", new Vector3(-1.05f, 1.0f, -0.97f), new Vector3(-1.45f, 0.92f, -0.97f), 50f, false, intensiteLumiere: 0.8f);
+        Prendre(dossier, "29_sacoche_loupe_dedans", new Vector3(-0.62f, 0.75f, 0.02f), new Vector3(-0.62f, 0.05f, 0.42f), 50f, false, intensiteLumiere: 0.9f);
+        Prendre(dossier, "30_thermometre_de_biais", new Vector3(-0.2f, 1.5f, -0.9f), new Vector3(-1.05f, 1.42f, -1.57f), 55f, false, intensiteLumiere: 1.0f);
+        Prendre(dossier, "31_toiles_sans_lumiere", new Vector3(0.2f, 1.6f, -0.6f), new Vector3(-0.2f, 1.7f, 1.6f), 80f, false, false);
         Prendre(dossier, "16_crane", new Vector3(0.38f, 0.50f, -0.08f),
             new Vector3(0.73f, 0.10f, 0.51f), 37f, false, intensiteLumiere: 0.9f);
         if (labo != null) labo.SetActive(laboActif);

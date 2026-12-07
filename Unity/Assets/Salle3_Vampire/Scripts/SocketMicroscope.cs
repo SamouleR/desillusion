@@ -11,6 +11,8 @@ public class SocketMicroscope : XRSocketInteractor
 {
     public bool LamePosee { get; private set; }
     public System.Action LameEnPlace;
+    [UnityEngine.Tooltip("Petit clic mécanique quand la lame se cale sur la platine, facultatif")]
+    public UnityEngine.AudioClip sonPose;
 
     static bool EstLamePreparee(IXRInteractable interactable)
     {
@@ -42,6 +44,7 @@ public class SocketMicroscope : XRSocketInteractor
         if (LamePosee) return;
         LamePosee = true;
         Carnet.Ajouter("vampire_lame_posee");
+        if (sonPose != null) UnityEngine.AudioSource.PlayClipAtPoint(sonPose, transform.position, 0.7f);
         Debug.Log("[Salle 3] Lame posée sur le microscope.");
         LameEnPlace?.Invoke();
     }

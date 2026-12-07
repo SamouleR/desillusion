@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 public static class PetitsObjetsSalle3
 {
     const string Dossier = "Assets/Salle3_Vampire/Modeles/Accessoires/Decor";
-    static readonly string[] Modeles = { "Sacoche", "Livres", "Encrier", "Flacon", "Crane", "Bougeoir" };
+    static readonly string[] Modeles = { "Livres", "Encrier", "Flacon", "Crane", "Bougeoir" }; // la sacoche est dans SacocheSalle3
 
     static GameObject Modele(string nom) =>
         AssetDatabase.LoadAssetAtPath<GameObject>($"{Dossier}/{nom}/{nom}.fbx");
@@ -24,10 +24,6 @@ public static class PetitsObjetsSalle3
 
     public static Transform Appliquer(Transform labo, Transform cercueil)
     {
-        var sacoche = Poser("Sacoche", "Sacoche du médecin", cercueil, new Vector3(-0.67f, 0f, 0.48f), 172f);
-        var mailleSacoche = sacoche.GetComponentInChildren<MeshFilter>();
-        mailleSacoche.gameObject.AddComponent<MeshCollider>().sharedMesh = mailleSacoche.sharedMesh;
-
         Poser("Crane", "Crâne", cercueil, new Vector3(0.73f, 0f, 0.51f), 202f);
         Poser("Livres", "Pile de livres", labo, new Vector3(1.25f, 0.825f, 0.585f), -7f);
         Poser("Encrier", "Encrier et plume", labo, new Vector3(1.43f, 0.825f, 0.075f), -104f);
@@ -52,7 +48,7 @@ public static class PetitsObjetsSalle3
         var renduFlamme = flamme.GetComponent<MeshRenderer>();
         renduFlamme.sharedMaterial = feu;
         renduFlamme.shadowCastingMode = ShadowCastingMode.Off;
-        Debug.Log("[Salle 3] Six petits accessoires posés.");
+        Debug.Log("[Salle 3] Petits accessoires posés.");
         return bougeoir;
     }
 

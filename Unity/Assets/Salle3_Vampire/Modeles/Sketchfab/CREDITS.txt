@@ -27,3 +27,9 @@ Textures réduites en 1024 px et converties pour URP. Adaptations de géométrie
 - Corps sous linceul : "Dead body" par Mehdi Shahsavan (ahmagh2e)
   https://sketchfab.com/3d-models/dead-body-a44e1e2504e2449d8e46629dc03b1c9a
   Linceul ajusté à la cuve, textures adaptées à URP et volume de collision fermé.
+- Bibliothèque : "Antique wooden bookcase - Game model" par Lorenzo Drago (LorenzoDrago)
+  https://sketchfab.com/3d-models/antique-wooden-bookcase-game-model-75aa9519195647d99cf1e2d4863dbe87
+  Quatre cases vidées et remplies de livres faits par script (titres inventés).
+- Sacoche du médecin : "Bloodied Medical Bag" par Kevin Lopez Cuevas (kllopezcuevas)
+  https://sketchfab.com/3d-models/bloodied-medical-bag-aef1b9c9552a407c883ced922e520d27
+  Licence CC BY-NC 4.0 (pas d'usage commercial : OK pour un projet d'école, à remplacer si le jeu devenait commercial).

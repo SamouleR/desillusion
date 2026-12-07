@@ -1,0 +1,19 @@
+# Titres des livres de la bibliothèque (salle 3). Un titre par ligne.
+# Les lignes qui commencent par # sont ignorées. Une ligne vide = un livre sans titre.
+# Après modification : menu Désillusion/Salle 3 : générer la greybox de la crypte
+Traité des saignées, tome II
+L'ail et vous
+Mon voisin est-il un vampire ?
+Dormir dans un cercueil
+Cent remèdes contre la toux
+Almanach des pleines lunes, 1892
+Le petit croque-mort illustré
+Les microbes n'existent pas
+Recettes de la tante Brown
+Exhumer sans se fâcher
+Manuel du chasseur de goules
+Pieux, maillets et bonnes manières
+La phtisie expliquée aux enfants
+Journal d'un fossoyeur
+Comment reconnaître un mort
+Koch, ce charlatan

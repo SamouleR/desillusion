@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Aide progressive de la salle 3, quand le joueur bloque sur une étape :
-///  niveau 1 : une lueur froide apparaît au-dessus de l'objet utile (aucun texte) ;
+///  niveau 1 : de fines poussières scintillent autour de l'objet utile (aucune lumière, aucun texte) ;
 ///  niveau 2 : une phrase vague ;
 ///  niveau 3 : une phrase claire qui dit quoi faire.
 /// Les niveaux arrivent seuls avec le temps, ou tout de suite si le joueur demande
@@ -23,6 +23,7 @@ public class AideSalle3 : MonoBehaviour
         public string idTermine;
         [Tooltip("Objets montrés par la lueur (le premier actif est utilisé)")]
         public GameObject[] cibles;
+        [Tooltip("Ligne « À faire » du carnet pendant cette étape")] public string objectif;
         [TextArea] public string aideVague;
         [TextArea] public string aideClaire;
     }
@@ -35,11 +36,14 @@ public class AideSalle3 : MonoBehaviour
     public float delaiNiveau3 = 180f;
     [Tooltip("Son joué à chaque aide (chuchotement), facultatif")]
     public AudioSource sonAide;
+    [Tooltip("Matériau additif des poussières d'aide (préparé par l'éditeur)")]
+    public Material materiauPoussieres;
 
     int niveau;
     float temps;
-    Light lueur;
+    ParticleSystem poussieres;
     Transform cibleLueur;
+    Etape etapePrecedente;
 
 #if ENABLE_INPUT_SYSTEM
     InputAction demande;
@@ -68,21 +72,47 @@ public class AideSalle3 : MonoBehaviour
 
     void Start()
     {
-        var go = new GameObject("Lueur d'aide");
+        // Pas de lumière : des poussières claires qui tournent doucement autour de l'objet
+        var go = new GameObject("Poussières d'aide");
         go.transform.SetParent(transform, false);
-        lueur = go.AddComponent<Light>();
-        lueur.type = LightType.Point;
-        lueur.color = new Color(0.55f, 0.75f, 1f);
-        lueur.range = 0.8f;
-        lueur.shadows = LightShadows.None;
-        lueur.enabled = false;
+        poussieres = go.AddComponent<ParticleSystem>();
+        var main = poussieres.main;
+        main.playOnAwake = false;
+        poussieres.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        main.loop = true;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 2.6f);
+        main.startSpeed = 0.015f;
+        main.startSize = new ParticleSystem.MinMaxCurve(0.006f, 0.014f);
+        main.startColor = new Color(0.85f, 0.9f, 1f, 0.55f);
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 40;
+        var em = poussieres.emission;
+        em.rateOverTime = 14f;
+        var sh = poussieres.shape;
+        sh.shapeType = ParticleSystemShapeType.Sphere;
+        sh.radius = 0.12f;
+        var vel = poussieres.velocityOverLifetime;
+        vel.enabled = true;
+        vel.space = ParticleSystemSimulationSpace.Local;
+        vel.x = new ParticleSystem.MinMaxCurve(-0.01f, 0.01f);
+        vel.y = new ParticleSystem.MinMaxCurve(0.01f, 0.03f);
+        vel.z = new ParticleSystem.MinMaxCurve(-0.01f, 0.01f);
+        var col = poussieres.colorOverLifetime;
+        col.enabled = true;
+        var grad = new Gradient();
+        grad.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                     new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.3f), new GradientAlphaKey(0f, 1f) });
+        col.color = grad;
+        var rend = go.GetComponent<ParticleSystemRenderer>();
+        rend.sharedMaterial = materiauPoussieres;
+        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
     }
 
     void Progres(string id)
     {
         niveau = 0;
         temps = 0f;
-        lueur.enabled = false;
+        if (poussieres != null) poussieres.Stop(true, ParticleSystemStopBehavior.StopEmitting);
     }
 
     Etape EtapeCourante()
@@ -96,7 +126,12 @@ public class AideSalle3 : MonoBehaviour
     void Update()
     {
         var etape = EtapeCourante();
-        if (!actif || etape == null) { if (lueur != null) lueur.enabled = false; return; }
+        if (etape != etapePrecedente)
+        {
+            etapePrecedente = etape;
+            Carnet.Objectif = etape != null ? etape.objectif : "";
+        }
+        if (!actif || etape == null) { if (poussieres != null && poussieres.isEmitting) poussieres.Stop(true, ParticleSystemStopBehavior.StopEmitting); return; }
 
         temps += Time.deltaTime;
         int voulu = temps >= delaiNiveau3 ? 3 : temps >= delaiNiveau2 ? 2 : temps >= delaiNiveau1 ? 1 : 0;
@@ -129,24 +164,41 @@ public class AideSalle3 : MonoBehaviour
 
     void AnimerLueur(Etape etape)
     {
-        if (niveau < 1) { lueur.enabled = false; return; }
+        if (poussieres == null) return;
         cibleLueur = null;
-        if (etape.cibles != null)
+        if (niveau >= 1 && etape.cibles != null)
             foreach (var c in etape.cibles)
                 if (c != null && c.activeInHierarchy) { cibleLueur = c.transform; break; }
-        if (cibleLueur == null) { lueur.enabled = false; return; }
+        if (cibleLueur == null)
+        {
+            if (poussieres.isEmitting) poussieres.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            return;
+        }
+        poussieres.transform.position = Centre(cibleLueur);
+        if (!poussieres.isEmitting) poussieres.Play();
+    }
 
-        lueur.enabled = true;
-        lueur.transform.position = Centre(cibleLueur) + Vector3.up * 0.2f;
-        lueur.intensity = 0.6f + 0.5f * Mathf.Sin(Time.time * 2.5f);
+    /// <summary>Tests : force l'aide à un niveau (0 à 3) pour l'étape en cours.</summary>
+    public void ForcerNiveau(int n)
+    {
+        var etape = EtapeCourante();
+        if (etape == null) return;
+        niveau = n;
+        temps = n == 1 ? delaiNiveau1 : n == 2 ? delaiNiveau2 : n == 3 ? delaiNiveau3 : 0f;
+        if (n >= 2) Donner(etape, n);
     }
 
     static Vector3 Centre(Transform t)
     {
-        var rs = t.GetComponentsInChildren<Renderer>();
-        if (rs.Length == 0) return t.position;
-        var b = rs[0].bounds;
-        foreach (var r in rs) b.Encapsulate(r.bounds);
-        return b.center;
+        // Seulement les rendus visibles (les cubes cachés sous les modèles ont des limites vides)
+        bool init = false;
+        var b = new Bounds(t.position, Vector3.zero);
+        foreach (var r in t.GetComponentsInChildren<Renderer>())
+        {
+            if (!r.enabled || r is ParticleSystemRenderer || r.bounds.size == Vector3.zero) continue;
+            if (!init) { b = r.bounds; init = true; } else b.Encapsulate(r.bounds);
+        }
+        return init ? b.center : t.position;
     }
+
 }

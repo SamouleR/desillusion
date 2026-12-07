@@ -75,6 +75,10 @@ public static class HabillageCrypte
         RenderSettings.fogDensity = 0.15f;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight = new Color(0.004f, 0.005f, 0.008f); // obscurité maximale : sans torche on ne voit presque rien
+        // Pas de reflets du « ciel » : sinon les métaux lisses (supports de torche, laiton) brillent en fines lignes blanches dans le noir
+        RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Custom;
+        RenderSettings.customReflectionTexture = null;
+        RenderSettings.reflectionIntensity = 0f;
         foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
             if (l.type == LightType.Directional) { l.intensity = 0f; l.shadows = LightShadows.None; l.enabled = false; } // éteinte : sinon le Quest calcule des ombres pour rien
 

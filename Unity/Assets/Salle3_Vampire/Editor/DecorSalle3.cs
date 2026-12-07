@@ -114,12 +114,20 @@ public static class DecorSalle3
 
     static readonly Coin[] Coins =
     {
-        new Coin { pos = new Vector3(-1.5f, 2.5f, 1.5f), regard = new Vector3(1, -0.6f, -1), taille = 0.55f, toile = 0 },
-        new Coin { pos = new Vector3(1.5f, 2.5f, 1.5f), regard = new Vector3(-1, -0.6f, -1), taille = 0.5f, toile = 1 },
-        new Coin { pos = new Vector3(-1.5f, 2.5f, -1.5f), regard = new Vector3(1, -0.6f, 1), taille = 0.45f, toile = 2 },
-        new Coin { pos = new Vector3(1.5f, 2.5f, -1.5f), regard = new Vector3(-1, -0.6f, 1), taille = 0.6f, toile = 3 },
-        new Coin { pos = new Vector3(-1.5f, 0.25f, 1.5f), regard = new Vector3(1, 0.3f, -1), taille = 0.35f, toile = 4 },
-        new Coin { pos = new Vector3(0.45f, 2.35f, 1.55f), regard = new Vector3(0, -0.3f, -1), taille = 0.3f, toile = 5 },
+        // Coins du plafond, plus bas et plus grands qu'avant pour être vus à la torche
+        new Coin { pos = new Vector3(-1.5f, 2.35f, 1.5f), regard = new Vector3(1, -0.6f, -1), taille = 0.75f, toile = 0 },
+        new Coin { pos = new Vector3(1.5f, 2.35f, 1.5f), regard = new Vector3(-1, -0.6f, -1), taille = 0.7f, toile = 1 },
+        new Coin { pos = new Vector3(1.5f, 2.35f, -1.5f), regard = new Vector3(-1, -0.6f, 1), taille = 0.75f, toile = 3 },
+        // Dans l'angle de la fenêtre : la lune passe derrière, on la voit en contre-jour
+        new Coin { pos = new Vector3(-0.3f, 1.36f, 1.6f), regard = new Vector3(0.4f, 0.3f, -1), taille = 0.32f, toile = 5 },
+        new Coin { pos = new Vector3(0.3f, 2.25f, 1.6f), regard = new Vector3(-0.4f, -0.3f, -1), taille = 0.3f, toile = 2 },
+        // Au-dessus de la bibliothèque, contre le mur sud
+        new Coin { pos = new Vector3(-1.5f, 1.75f, -1.5f), regard = new Vector3(1, -0.2f, 1), taille = 0.55f, toile = 2 },
+        // Sous la table du labo et entre le tréteau du cercueil et le mur
+        new Coin { pos = new Vector3(1.52f, 0.55f, 0.72f), regard = new Vector3(-1, 0.2f, -1), taille = 0.4f, toile = 4 },
+        new Coin { pos = new Vector3(-1.5f, 0.3f, 1.5f), regard = new Vector3(1, 0.3f, -1), taille = 0.45f, toile = 4 },
+        // Haut de l'encadrement de la porte (vu en se retournant)
+        new Coin { pos = new Vector3(0.45f, 2.12f, -1.58f), regard = new Vector3(-0.5f, -0.4f, 1), taille = 0.35f, toile = 1 },
     };
 
     static void Toiles(Transform groupe)
@@ -162,10 +170,21 @@ public static class DecorSalle3
         if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, chemin); }
         var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Dossier}/Toiles/Toile_{i}.png");
         var imp = AssetImporter.GetAtPath($"{Dossier}/Toiles/Toile_{i}.png") as TextureImporter;
-        if (imp != null && !imp.alphaIsTransparency) { imp.alphaIsTransparency = true; imp.SaveAndReimport(); }
+        // Fils très fins : sans « préserver la couverture », les mipmaps les effacent dès qu'on recule
+        if (imp != null && (!imp.alphaIsTransparency || !imp.mipMapsPreserveCoverage || imp.alphaTestReferenceValue != 0.25f))
+        {
+            imp.alphaIsTransparency = true;
+            imp.mipMapsPreserveCoverage = true;
+            imp.alphaTestReferenceValue = 0.25f;
+            imp.SaveAndReimport();
+        }
         m.SetTexture("_BaseMap", tex);
-        m.SetColor("_BaseColor", new Color(0.75f, 0.75f, 0.72f, 1f));
-        m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", 0.35f); m.EnableKeyword("_ALPHATEST_ON");
+        m.SetColor("_BaseColor", new Color(0.95f, 0.95f, 0.92f, 1f));
+        m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", 0.25f); m.EnableKeyword("_ALPHATEST_ON");
+        // Les fils accrochent un peu la lumière : très légère émission pour les deviner dans le noir
+        m.EnableKeyword("_EMISSION");
+        m.SetColor("_EmissionColor", new Color(0.035f, 0.035f, 0.04f));
+        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
         m.SetFloat("_Cull", 0f);
         m.SetFloat("_Smoothness", 0.2f);
         EditorUtility.SetDirty(m);

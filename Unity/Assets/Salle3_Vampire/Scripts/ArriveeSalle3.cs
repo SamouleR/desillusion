@@ -17,6 +17,12 @@ public class ArriveeSalle3 : MonoBehaviour
         "Le village accuse la dernière enterrée.\nOn a ouvert sa tombe.",
     };
     public float dureeParPhrase = 6.5f;
+    [Tooltip("Après l'intro : la mission et les boutons (texte seul, sans voix)")]
+    [TextArea] public string[] consignes =
+    {
+        "Ta mission : comprendre ce qui a vraiment tué Mercy.\nPrends d'abord la torche, au mur.",
+        "Bouton X : ton carnet.\nBouton B ou Y : un indice si tu bloques.",
+    };
     [Tooltip("Voix ou son d'intro, facultatif")]
     public AudioSource sonIntro;
     public AudioSource narrateur;
@@ -67,6 +73,13 @@ public class ArriveeSalle3 : MonoBehaviour
             narrateur.clip = clip;
             narrateur.Play();
             yield return new WaitForSeconds(duree);
+        }
+
+        foreach (var c in consignes)
+        {
+            if (string.IsNullOrEmpty(c)) continue;
+            TexteDevantJoueur.Afficher(c, 4.5f, new Color(1f, 0.92f, 0.75f));
+            yield return new WaitForSeconds(4.5f + c.Length / 45f + 0.6f);
         }
 
         if (aide != null) aide.actif = true;

@@ -15,6 +15,8 @@ public class IndiceObjet : MonoBehaviour
     public string idCarnet;
     public string phrase;
     [Tooltip("Hauteur de la phrase au-dessus de l'objet (m)")] public float hauteurTexte = 0.25f;
+    [Tooltip("Décalage de la phrase dans le monde (ex. pour l'éloigner d'un mur)")] public Vector3 decalageTexte;
+    [Tooltip("Largeur et taille de la phrase")] public float largeurTexte = 0.45f, tailleTexte = 0.38f;
     [Tooltip("Objet à afficher quand l'indice est trouvé (ex. pages ouvertes)")] public GameObject aAfficher;
     [Tooltip("L'objet est figé au mur au départ et tombe normalement une fois lâché")] public bool libererApresPrise;
 
@@ -66,7 +68,7 @@ public class IndiceObjet : MonoBehaviour
     {
         if (string.IsNullOrEmpty(phrase)) return;
         // Le parchemin reste là où l'indice a été trouvé (pas accroché à l'objet qu'on déplace)
-        texte = Parchemin.Creer(null, transform.position + Vector3.up * hauteurTexte, phrase, 0.45f, 0.38f);
+        texte = Parchemin.Creer(null, transform.position + Vector3.up * hauteurTexte + decalageTexte, phrase, largeurTexte, tailleTexte);
         texte.Montrer();
     }
 
