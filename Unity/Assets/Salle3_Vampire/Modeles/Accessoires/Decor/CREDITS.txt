@@ -1,0 +1,20 @@
+Accessoires du décor de la salle 3
+Les cinq modèles importés sont sous CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+- Sacoche : Black Doctor Bag, Mint Modeler
+  https://mint.gg/free-3d-models/black-doctor-bag
+  Maillage décimé, échelle adaptée et textures converties pour URP.
+- Encrier : Quill Pen and Inkwell, Mint Modeler
+  https://mint.gg/free-3d-models/quill-pen-and-inkwell
+  Maillage décimé, échelle adaptée et textures converties pour URP.
+- Livres : Bound Three - Books, Innerscene
+  https://www.innerscene.com/tools/library/3d-parts/bound-three-books-b266be0c
+  Couvertures recolorées, textures réunies et échelle adaptée.
+- Crâne : ScatteringSkull, Vladimir Petkovic pour Everything / Adobe
+  https://github.com/KhronosGroup/glTF-Sample-Assets/tree/8f492390ddc7a2ae221a1369ef560589cf8c70fb/Models/ScatteringSkull
+  Maillage décimé et surface d’os dérivée de la carte d’occlusion.
+- Bougeoir : Wooden Candlestick, Josh Dean / Poly Haven
+  https://polyhaven.com/a/wooden_candlestick
+  Maillage décimé, échelle adaptée, textures 1K et flamme ajoutée dans Unity.
+- Flacon et étiquette d’apothicaire : créés pour Désillusion.

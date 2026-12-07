@@ -1,5 +1,5 @@
 Modèles 3D de la salle 3, licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Textures réduites en 1024 px et converties pour URP. Modèles non modifiés.
+Textures réduites en 1024 px et converties pour URP. Adaptations de géométrie indiquées avec les crédits.
 
 - Loupe : "Magnifying glass, Victorian, wooden handle" par risteralline
   https://sketchfab.com/3d-models/aa27d07ebf114ecbaebff69e3ba888ad
@@ -22,4 +22,11 @@ Textures réduites en 1024 px et converties pour URP. Modèles non modifiés.
 - Cercueil : "Wooden Coffins (Free)" par Shaddy
   https://sketchfab.com/3d-models/23f49c5ab417455a9d8fca828919354e
 - Microscope : "Old Microscope" par Dominik Biały (crazyyuan)
-  https://sketchfab.com/3d-models/f26b0c6a0a044e099d2d9afa373d7e53
+  https://sketchfab.com/3d-models/old-microscope-f26b0c6a0a044e099d2d9afa373d7e53
+  Articulation redressée, molettes séparées pour la mise au point et repères de jeu ajoutés.
+- Mercy Brown : "Victorian Woman dress 3d model" par abauerenator
+  https://sketchfab.com/3d-models/victorian-woman-dress-3d-model-36195b0dbc59401aab9c30439055eded
+  Modèle couché, avant-bras rabattu, robe ajustée à la cuve et maillage simplifié pour le Quest.
+- Corps sous linceul : "Dead body" par Mehdi Shahsavan (ahmagh2e)
+  https://sketchfab.com/3d-models/dead-body-a44e1e2504e2449d8e46629dc03b1c9a
+  Linceul ajusté à la cuve, textures adaptées à URP et volume de collision fermé.

@@ -57,7 +57,12 @@ public static class ModelesSketchfab
             // Le verre est au bout +Y : son centre est à un rayon du bout
             float rayon = b.size.x / 2f;
             var verre = Trouver(loupe, "Verre");
-            if (verre != null) verre.localPosition = new Vector3(b.center.x, b.max.y - rayon, b.center.z);
+            if (verre != null)
+            {
+                verre.localPosition = new Vector3(b.center.x, b.max.y - rayon, b.center.z);
+                if (b.size.x > 0f && b.size.z > 0f)
+                    verre.localScale = new Vector3(b.size.x, b.size.z * 0.5f, b.size.x);
+            }
             var comp = loupe.GetComponent<Loupe>();
             if (comp != null)
             {

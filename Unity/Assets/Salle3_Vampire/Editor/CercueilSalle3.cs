@@ -21,6 +21,8 @@ public static class CercueilSalle3
         new Vector2(0.95f, 0.19f), new Vector2(-0.55f, 0.33f), new Vector2(-0.95f, 0.2f),
     };
     const float Hauteur = 0.32f, Epaisseur = 0.025f;
+    static readonly Vector3 CentreCuve = new Vector3(0, 0.5f, 1f);
+    public static Vector3 FondInterieur => CentreCuve + Vector3.up * Epaisseur;
 
     public static void Appliquer(Transform root)
     {
@@ -36,7 +38,7 @@ public static class CercueilSalle3
             Cacher(caisse);
             var cuve = new GameObject("Cercueil ouvert");
             cuve.transform.SetParent(groupe, false);
-            cuve.transform.localPosition = new Vector3(0, 0.5f, 1f); // posé sur les tréteaux
+            cuve.transform.localPosition = CentreCuve; // posé sur les tréteaux
             var mesh = Cuve();
             cuve.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = cuve.AddComponent<MeshRenderer>();

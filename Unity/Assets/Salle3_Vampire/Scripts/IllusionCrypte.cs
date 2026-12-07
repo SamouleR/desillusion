@@ -14,12 +14,15 @@ public class IllusionCrypte : MonoBehaviour
     [Header("Silhouette")]
     public Renderer silhouette;
     public Transform[] apparitions;
+    public VueMicroscope microscope;
     [Tooltip("Angle (degrés) entre le regard et la silhouette pour qu'elle s'efface")] public float angleRegard = 14f;
     public float alphaMax = 0.3f;
     public Vector2 delaiReapparition = new Vector2(3f, 7f);
 
     [Header("Corps")]
     public Transform drap;
+    public float gonflement = 0.9f;
+    public float soulevement = 0.45f;
     public Vector2 delaiRale = new Vector2(8f, 14f);
     public AudioSource sonRale;
 
@@ -71,6 +74,15 @@ public class IllusionCrypte : MonoBehaviour
         var cam = Camera.main;
         if (cam == null || matSil == null) return;
 
+        if (microscope != null && microscope.ObservationEnCours)
+        {
+            visible = false;
+            alpha = 0f;
+            prochaineApparition = Time.time + delaiReapparition.x;
+            SetAlpha(0f);
+            return;
+        }
+
         Vector3 vers = silhouette.transform.position - cam.transform.position;
         bool regardee = Vector3.Angle(cam.transform.forward, vers) < angleRegard;
 
@@ -119,8 +131,8 @@ public class IllusionCrypte : MonoBehaviour
         }
         rale = Mathf.MoveTowards(rale, 0f, Time.deltaTime / 2.5f);
         float souffle = Mathf.Sin((1f - rale) * Mathf.PI) * rale;   // monte puis redescend
-        drap.localScale = new Vector3(echelleDrap.x, echelleDrap.y * (1f + souffle * 0.9f), echelleDrap.z);
-        drap.localPosition = posDrap + Vector3.up * (souffle * echelleDrap.y * 0.45f);
+        drap.localScale = new Vector3(echelleDrap.x, echelleDrap.y * (1f + souffle * gonflement), echelleDrap.z);
+        drap.localPosition = posDrap + Vector3.up * (souffle * echelleDrap.y * soulevement);
     }
 
     void SetAlpha(float a)

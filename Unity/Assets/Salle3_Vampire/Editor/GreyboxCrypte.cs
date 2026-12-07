@@ -16,12 +16,15 @@ public static class GreyboxCrypte
     const string ScenePath = "Assets/Salle3_Vampire/Scenes/Salle3_Vampire.unity";
     const string MatDir = "Assets/Salle3_Vampire/Materiaux/Greybox";
 
-    static Material pierre, bois, interactif, reel, drap, verre, nuit;
+    static Material pierre, bois, interactif, drap, verre, nuit;
 
     [MenuItem("Désillusion/Salle 3 : générer la greybox de la crypte")]
     static void Generer()
     {
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        var modeleCorps = CorpsSalle3.Charger(out var collisionCorps);
+        var modeleMicroscope = MicroscopeSalle3.Charger();
+        if (modeleCorps == null || modeleMicroscope == null || !PetitsObjetsSalle3.SourcesDisponibles() ||
+            !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         var scene = EditorSceneManager.OpenScene(ScenePath);
 
         var ancien = GameObject.Find("Greybox crypte");
@@ -57,10 +60,11 @@ public static class GreyboxCrypte
         Cube("Tréteau gauche", cercueil, new Vector3(-0.7f, 0.25f, 1f), new Vector3(0.1f, 0.5f, 0.6f), bois);
         Cube("Tréteau droit", cercueil, new Vector3(0.7f, 0.25f, 1f), new Vector3(0.1f, 0.5f, 0.6f), bois);
         Cube("Caisse", cercueil, new Vector3(0, 0.62f, 1f), new Vector3(1.9f, 0.25f, 0.6f), bois);
-        var corpsDrap = Cube("Corps sous drap", cercueil, new Vector3(0, 0.8f, 1f), new Vector3(1.6f, 0.14f, 0.42f), drap);
+        var corps = Groupe("Corps de Mercy Brown", cercueil);
+        corps.localPosition = CercueilSalle3.FondInterieur;
+        var renduCorps = CorpsSalle3.Poser(modeleCorps, collisionCorps, corps);
         Cube("Couvercle appuyé", cercueil, new Vector3(1.05f, 1f, 1.45f), new Vector3(0.65f, 1.9f, 0.06f), bois)
             .transform.rotation = Quaternion.Euler(-12f, 0, 0);
-        Cube("Sacoche du médecin (loupe)", cercueil, new Vector3(-0.45f, 0.12f, 0.35f), new Vector3(0.35f, 0.24f, 0.2f), interactif);
         // Silhouette du vampire (provisoire : forme translucide derrière le cercueil)
         var silhouette = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         silhouette.name = "Silhouette du vampire (brume)";
@@ -77,10 +81,10 @@ public static class GreyboxCrypte
         matSil.color = new Color(0.6f, 0.7f, 0.9f, 0.3f);
         silhouette.GetComponent<Renderer>().sharedMaterial = matSil;
 
-        // Loupe posée sur la sacoche, attrapable
+        // Loupe posée à côté de la sacoche, attrapable
         var loupeGo = new GameObject("Loupe (attrapable)");
         loupeGo.transform.SetParent(cercueil, false);
-        loupeGo.transform.localPosition = new Vector3(-0.45f, 0.27f, 0.35f);
+        loupeGo.transform.localPosition = new Vector3(-0.36f, 0.043f, 0.36f);
         loupeGo.transform.localRotation = Quaternion.Euler(90f, 0, 0);
         var manche = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         manche.name = "Manche";
@@ -94,9 +98,13 @@ public static class GreyboxCrypte
         verreGo.transform.localRotation = Quaternion.Euler(90f, 0, 0);
         verreGo.transform.localScale = new Vector3(0.09f, 0.005f, 0.09f);
         verreGo.GetComponent<Renderer>().sharedMaterial = interactif;
+        // La lentille est mince : le volume de contact doit suivre son épaisseur.
+        Object.DestroyImmediate(verreGo.GetComponent<Collider>());
+        verreGo.AddComponent<BoxCollider>().size = new Vector3(1f, 2f, 1f);
         var rbLoupe = loupeGo.AddComponent<Rigidbody>();
         rbLoupe.mass = 0.3f;
         rbLoupe.interpolation = RigidbodyInterpolation.Interpolate;
+        rbLoupe.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
         var grabLoupe = loupeGo.AddComponent<XRGrabInteractable>();
         grabLoupe.attachTransform = manche.transform;
         grabLoupe.movementType = XRBaseInteractable.MovementType.VelocityTracking;
@@ -105,18 +113,11 @@ public static class GreyboxCrypte
         loupe.verre = verreGo.transform;
         loupe.materiauImage = MatImageLoupe();
 
-        // 3 signes à examiner sur le corps
         var enquete = cercueil.gameObject.AddComponent<EnqueteCorps>();
-        enquete.signes = new[]
-        {
-            Signe("Signe : bouche", cercueil, new Vector3(-0.7f, 0.874f, 1f), "vampire_signe_bouche", "Du sang à la bouche ?"),
-            Signe("Signe : ventre", cercueil, new Vector3(0f, 0.874f, 1f), "vampire_signe_ventre", "Le ventre est gonflé ?"),
-            Signe("Signe : mains", cercueil, new Vector3(0.35f, 0.874f, 0.82f), "vampire_signe_ongles", "Les ongles ont poussé ?"),
-        };
-        // Détails minuscules, visibles seulement à travers la loupe
-        DetailsSigne(enquete.signes[0], calqueLoupe, Mat("Detail_Sang", new Color(0.6f, 0.04f, 0.03f)), 7, new Vector3(0.012f, 0.001f, 0.009f), 0.03f, 31);
-        DetailsSigne(enquete.signes[1], calqueLoupe, Mat("Detail_Veines", new Color(0.25f, 0.12f, 0.3f)), 9, new Vector3(0.05f, 0.001f, 0.003f), 0.06f, 17);
-        DetailsSigne(enquete.signes[2], calqueLoupe, Mat("Detail_Ongles", new Color(0.75f, 0.7f, 0.55f)), 5, new Vector3(0.006f, 0.003f, 0.028f), 0.025f, 5);
+        enquete.signes = CorpsSalle3.PlacerSignes(corps, renduCorps, calqueLoupe,
+            Mat("Detail_Sang", new Color(0.37f, 0.045f, 0.035f)),
+            Mat("Detail_Veines", new Color(0.20f, 0.10f, 0.23f)),
+            Mat("Detail_Ongles", new Color(0.65f, 0.58f, 0.43f)));
 
         // 2. Registre sur pupitre, à l'ouest
         var registre = Groupe("2 Registre et lettres", root);
@@ -148,12 +149,11 @@ public static class GreyboxCrypte
         indThermo.phrase = "-8 °C dans la crypte.";
         indThermo.libererApresPrise = true;
 
-        // 4. Table de labo à l'est, microscope = support réel imprimé en 3D
+        // 4. Table de labo à l'est
         var labo = Groupe("4 Laboratoire", root);
         Cube("Plateau de table", labo, new Vector3(1.25f, 0.8f, 0.1f), new Vector3(0.6f, 0.05f, 1.3f), bois);
         foreach (var p in new[] { new Vector3(1.0f, 0.39f, -0.5f), new Vector3(1.5f, 0.39f, -0.5f), new Vector3(1.0f, 0.39f, 0.7f), new Vector3(1.5f, 0.39f, 0.7f) })
             Cube("Pied", labo, p, new Vector3(0.06f, 0.78f, 0.06f), bois);
-        Cube("Microscope (support réel)", labo, new Vector3(1.3f, 1.0f, 0.25f), new Vector3(0.18f, 0.35f, 0.25f), reel);
         // Mouchoir du frère malade + lame : on frotte l'un sur l'autre
         var mouchoir = Cube("Mouchoir (frère malade)", labo, new Vector3(1.1f, 0.84f, -0.25f), new Vector3(0.16f, 0.015f, 0.16f), interactif);
         Attrapable(mouchoir, 0.05f);
@@ -164,45 +164,10 @@ public static class GreyboxCrypte
         AccessoiresSalle3.Mouchoir(mouchoir);
         AccessoiresSalle3.Lame(lame, lameComp);
 
-        // Platine du microscope : accepte la lame préparée
-        var platine = new GameObject("Platine (pose de la lame)");
-        platine.transform.SetParent(labo, false);
-        platine.transform.position = new Vector3(1.16f, 0.95f, 0.25f);
-        var zonePlatine = platine.AddComponent<SphereCollider>();
-        zonePlatine.isTrigger = true;
-        zonePlatine.radius = 0.07f;
-        var socket = platine.AddComponent<SocketMicroscope>();
-
-        // Oculaire (on y approche la tête) et molette de mise au point
-        var oculaire = new GameObject("Oculaire");
-        oculaire.transform.SetParent(labo, false);
-        oculaire.transform.position = new Vector3(1.25f, 1.22f, 0.25f);
-        var molette = new GameObject("Molette de mise au point");
-        molette.transform.SetParent(labo, false);
-        molette.transform.position = new Vector3(1.3f, 0.98f, 0.09f);
-        var colMolette = molette.AddComponent<SphereCollider>();
-        colMolette.radius = 0.05f;
-        var visuelMolette = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        visuelMolette.name = "Visuel molette";
-        Object.DestroyImmediate(visuelMolette.GetComponent<Collider>());
-        visuelMolette.transform.SetParent(molette.transform, false);
-        visuelMolette.transform.localRotation = Quaternion.Euler(90f, 0, 0);
-        visuelMolette.transform.localScale = new Vector3(0.06f, 0.01f, 0.06f);
-        visuelMolette.GetComponent<Renderer>().sharedMaterial = interactif;
-        var pivotMolette = new GameObject("Rotation").transform;
-        pivotMolette.SetParent(molette.transform, false);
-        visuelMolette.transform.SetParent(pivotMolette, true);
-        molette.AddComponent<XRSimpleInteractable>();
-        var compMolette = molette.AddComponent<MoletteMiseAuPoint>();
-        compMolette.visuel = pivotMolette;
-        var vueMicro = labo.gameObject.AddComponent<VueMicroscope>();
-        vueMicro.platine = socket;
-        vueMicro.molette = compMolette;
-        vueMicro.oculaire = oculaire.transform;
-        Cube("Flacon de colorant", labo, new Vector3(1.4f, 0.9f, -0.3f), new Vector3(0.06f, 0.14f, 0.06f), interactif);
-        Cube("Journal de Koch", labo, new Vector3(1.2f, 0.835f, 0.6f), new Vector3(0.3f, 0.02f, 0.4f), interactif);
-        var bougie = Cube("Bougie", labo, new Vector3(1.45f, 0.88f, 0.55f), new Vector3(0.04f, 0.12f, 0.04f), drap);
-        var lumBougie = Lumiere("Lumière bougie", bougie.transform, new Vector3(0, 0.6f, 0), new Color(1f, 0.62f, 0.3f), 0.45f, 1.6f);
+        var vueMicro = MicroscopeSalle3.Poser(modeleMicroscope, labo, new Vector3(1.14f, 0.825f, 0.25f));
+        var bougeoir = PetitsObjetsSalle3.Appliquer(labo, cercueil);
+        var lumBougie = Lumiere("Lumière bougie", bougeoir, new Vector3(0, 0.196f, 0),
+            new Color(1f, 0.62f, 0.3f), 0.45f, 1.6f);
 
         // Fin de l'enquête : la table de labo s'éclaire
         var spot = new GameObject("Lumière labo (fin d'enquête)");
@@ -215,10 +180,10 @@ public static class GreyboxCrypte
         var enqueteCrypte = root.gameObject.AddComponent<EnqueteCrypte>();
         enqueteCrypte.aActiver = spot;
 
-        // 1bis. Illusion : silhouette du coin de l'œil, drap qui respire, bougie qui vacille
+        // 1bis. Illusion : la silhouette et la bougie restent actives pendant l'essai du corps immobile.
         var illusion = cercueil.gameObject.AddComponent<IllusionCrypte>();
         illusion.silhouette = silhouette.GetComponent<Renderer>();
-        illusion.drap = corpsDrap.transform;
+        illusion.microscope = vueMicro;
         illusion.bougie = lumBougie;
         var points = new[] { new Vector3(0, 1.25f, 1.45f), new Vector3(1.3f, 1.2f, 1.35f), new Vector3(-1.2f, 1.2f, -0.6f), new Vector3(0.9f, 1.2f, -1.2f) };
         illusion.apparitions = new Transform[points.Length];
@@ -276,7 +241,7 @@ public static class GreyboxCrypte
         revel.cartes = cartes.gameObject;
         revel.emplacements = emplacements;
         revel.silhouette = silhouette.GetComponent<Renderer>();
-        revel.corps = corpsDrap.GetComponent<Renderer>();
+        revel.corps = renduCorps;
         var phrase = new GameObject("Position phrase du père");
         phrase.transform.SetParent(root, false);
         phrase.transform.position = new Vector3(0, 1.6f, 1.3f);
@@ -333,10 +298,10 @@ public static class GreyboxCrypte
             new AideSalle3.Etape { nom = "Préparer la lame", idTermine = "vampire_lame_preparee", cibles = new[] { mouchoir, lame },
                 aideVague = "Le frère tousse encore.\nSon mouchoir est resté sur la table.",
                 aideClaire = "Frotte la lame de verre avec le mouchoir taché." },
-            new AideSalle3.Etape { nom = "Poser la lame", idTermine = "vampire_lame_posee", cibles = new[] { platine },
+            new AideSalle3.Etape { nom = "Poser la lame", idTermine = "vampire_lame_posee", cibles = new[] { vueMicro.platine.gameObject },
                 aideVague = "La lame est prête.\nIl faut un instrument pour voir plus petit.",
                 aideClaire = "Pose la lame préparée sous le microscope." },
-            new AideSalle3.Etape { nom = "Mise au point", idTermine = "vampire_bacilles_vus", cibles = new[] { molette },
+            new AideSalle3.Etape { nom = "Mise au point", idTermine = "vampire_bacilles_vus", cibles = new[] { vueMicro.molette.gameObject },
                 aideVague = "Approche ton œil de l'oculaire.",
                 aideClaire = "Regarde dans l'oculaire et tourne la molette\njusqu'à ce que l'image soit nette." },
             new AideSalle3.Etape { nom = "Le tableau", idTermine = "vampire_revelation", cibles = new[] { tableau.gameObject },
@@ -379,7 +344,6 @@ public static class GreyboxCrypte
         bois = Mat("GB_Bois", new Color(0.32f, 0.24f, 0.18f));
         drap = Mat("GB_Drap", new Color(0.8f, 0.78f, 0.72f));
         interactif = Mat("GB_Interactif", new Color(0.95f, 0.65f, 0.2f));
-        reel = Mat("GB_Reel", new Color(0.2f, 0.85f, 0.85f));
         verre = Mat("GB_Verre", new Color(0.75f, 0.85f, 0.9f));
         nuit = Mat("GB_CielNuit", new Color(0.04f, 0.07f, 0.16f));
         nuit.EnableKeyword("_EMISSION");
@@ -426,41 +390,6 @@ public static class GreyboxCrypte
         var g = go.AddComponent<XRGrabInteractable>();
         g.movementType = XRBaseInteractable.MovementType.VelocityTracking;
         g.throwOnDetach = false;
-    }
-
-    static IndiceLoupe Signe(string nom, Transform parent, Vector3 pos, string id, string phrase)
-    {
-        var go = new GameObject(nom);
-        go.transform.SetParent(parent, false);
-        go.transform.localPosition = pos;
-        var i = go.AddComponent<IndiceLoupe>();
-        i.idCarnet = id;
-        i.phrase = phrase;
-        return i;
-    }
-
-    /// <summary>Petits morceaux posés sur le drap autour du signe, sur le calque de la loupe.</summary>
-    static void DetailsSigne(IndiceLoupe signe, int calque, Material m, int nombre, Vector3 taille, float etalement, int graine)
-    {
-        var etat = Random.state;
-        Random.InitState(graine);
-        var g = new GameObject("Détail (visible à la loupe)");
-        g.transform.SetParent(signe.transform, false);
-        for (int i = 0; i < nombre; i++)
-        {
-            var c = Cube("Morceau " + i, g.transform,
-                new Vector3(Random.Range(-etalement, etalement), 0, Random.Range(-etalement, etalement)) * 1f,
-                Vector3.Scale(taille, new Vector3(Random.Range(0.7f, 1.3f), 1, Random.Range(0.7f, 1.3f))), m, false);
-            c.transform.localRotation = Quaternion.Euler(0, Random.Range(0f, 180f), 0);
-            c.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-        }
-        Random.state = etat;
-        if (calque >= 0)
-            foreach (var t in g.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = calque;
-        signe.detail = g;
-        // Un peu lumineux pour rester lisible dans la crypte sombre
-        m.EnableKeyword("_EMISSION");
-        m.SetColor("_EmissionColor", m.GetColor("_BaseColor") * 1.2f);
     }
 
     static Material MatImageLoupe()

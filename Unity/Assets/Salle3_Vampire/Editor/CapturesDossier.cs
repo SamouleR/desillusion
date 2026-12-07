@@ -34,6 +34,19 @@ public static class CapturesDossier
         Prendre(dossier, "3_loupe", cibleLoupe + new Vector3(0.28f, 0.45f, -0.38f), cibleLoupe, 50f, true);
         if (labo != null) labo.SetActive(true);
         Prendre(dossier, "4_laboratoire", new Vector3(0.25f, 1.5f, -0.65f), new Vector3(1.25f, 0.95f, 0.1f), 58f, false);
+        var microscope = GameObject.Find("Microscope d’époque");
+        if (microscope != null)
+        {
+            var cible = microscope.transform.position + Vector3.up * 0.20f;
+            Prendre(dossier, "12_microscope", cible + new Vector3(-0.53f, 0.27f, -0.34f), cible, 43f, false,
+                intensiteLumiere: 0.55f);
+        }
+        Prendre(dossier, "14_accessoires_labo", new Vector3(0.62f, 1.48f, -0.04f),
+            new Vector3(1.26f, 0.93f, 0.22f), 55f, false, intensiteLumiere: 0.8f);
+        Prendre(dossier, "15_sacoche_et_loupe", new Vector3(-0.26f, 0.76f, -0.19f),
+            new Vector3(-0.53f, 0.19f, 0.45f), 47f, false, intensiteLumiere: 0.95f);
+        Prendre(dossier, "16_crane", new Vector3(0.38f, 0.50f, -0.08f),
+            new Vector3(0.73f, 0.10f, 0.51f), 37f, false, intensiteLumiere: 0.9f);
         if (labo != null) labo.SetActive(laboActif);
         Prendre(dossier, "5_tableau_et_registre", new Vector3(-0.2f, 1.55f, -0.2f), new Vector3(-1.45f, 1.2f, 0.65f), 62f, false);
 
@@ -64,7 +77,8 @@ public static class CapturesDossier
         Debug.Log("[Salle 3] Captures du dossier dans " + dossier);
     }
 
-    static void Prendre(string dossier, string nom, Vector3 pos, Vector3 cible, float fov, bool avecLoupe, bool lumiereJoueur = true)
+    static void Prendre(string dossier, string nom, Vector3 pos, Vector3 cible, float fov, bool avecLoupe,
+        bool lumiereJoueur = true, float intensiteLumiere = 2.6f)
     {
         var camGo = new GameObject("Cam capture");
         var cam = camGo.AddComponent<Camera>();
@@ -81,7 +95,7 @@ public static class CapturesDossier
         var lum = lumGo.AddComponent<Light>();
         lum.enabled = lumiereJoueur;
         lum.type = LightType.Point; lum.color = new Color(1f, 0.7f, 0.35f);
-        lum.intensity = 2.6f; lum.range = 5f; lum.shadows = LightShadows.Soft;
+        lum.intensity = intensiteLumiere; lum.range = 5f; lum.shadows = LightShadows.Soft;
         lumGo.transform.position = pos + cam.transform.right * 0.25f - Vector3.up * 0.35f;
 
         GameObject[] temporaires = null;
