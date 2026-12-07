@@ -46,6 +46,19 @@ public static class CapturesDossier
             new Vector3(0.73f, 0.10f, 0.51f), 37f, false, intensiteLumiere: 0.9f);
         if (labo != null) labo.SetActive(laboActif);
         Prendre(dossier, "5_tableau_et_registre", new Vector3(-0.2f, 1.55f, -0.2f), new Vector3(-1.45f, 1.2f, 0.65f), 62f, false);
+        var tableau = GameObject.Find(TableauCartesSalle3.Nom);
+        var cartes = tableau != null ? tableau.transform.Find("Cartes d'explication")?.gameObject : null;
+        if (cartes != null)
+        {
+            bool actif = cartes.activeSelf;
+            try
+            {
+                cartes.SetActive(true);
+                Prendre(dossier, "24_tableau_du_medecin", new Vector3(-0.12f, 1.52f, 0.63f),
+                    new Vector3(-1.52f, 1.41f, 1.03f), 44f, false, lumiereJoueur: false);
+            }
+            finally { cartes.SetActive(actif); }
+        }
         var indiceRegistre = GameObject.Find("2 Registre et lettres")?.transform.Find("Registre")?.GetComponent<IndiceObjet>();
         var courrier = indiceRegistre != null ? indiceRegistre.aAfficher : null;
         if (courrier != null)

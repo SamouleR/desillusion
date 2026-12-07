@@ -16,7 +16,7 @@ public static class GreyboxCrypte
     const string ScenePath = "Assets/Salle3_Vampire/Scenes/Salle3_Vampire.unity";
     const string MatDir = "Assets/Salle3_Vampire/Materiaux/Greybox";
 
-    static Material pierre, bois, interactif, drap, verre, nuit;
+    static Material pierre, bois, interactif, verre, nuit;
 
     [MenuItem("Désillusion/Salle 3 : générer la greybox de la crypte")]
     static void Generer()
@@ -24,7 +24,7 @@ public static class GreyboxCrypte
         var modeleCorps = CorpsSalle3.Charger(out var collisionCorps);
         var modeleMicroscope = MicroscopeSalle3.Charger();
         if (modeleCorps == null || modeleMicroscope == null || !PetitsObjetsSalle3.SourcesDisponibles() ||
-            !PapiersSalle3.SourcesDisponibles() || !EspritSalle3.SourcesDisponibles() ||
+            !PapiersSalle3.SourcesDisponibles() || !EspritSalle3.SourcesDisponibles() || !TableauCartesSalle3.SourcesDisponibles() ||
             !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         var scene = EditorSceneManager.OpenScene(ScenePath);
 
@@ -167,50 +167,11 @@ public static class GreyboxCrypte
 
         var illusion = EspritSalle3.Poser(cercueil, lumBougie, vueMicro);
 
-        // 5. Tableau des signes : poser chaque carte d'explication sur le bon signe
-        var tableau = Groupe("5 Tableau des signes (3 cartes)", root);
-        Cube("Tableau", tableau, new Vector3(-1.57f, 1.45f, 1.05f), new Vector3(0.04f, 0.75f, 0.95f), bois);
-        string[] ids = { "bouche", "ventre", "ongles" };
-        string[] signes = { "Sang à la bouche", "Ventre gonflé", "Ongles longs" };
-        string[] explications = { "Liquides de\ndécomposition", "Gaz de\ndécomposition", "La peau se rétracte\nen séchant" };
-        var emplacements = new SocketCarte[3];
-        for (int i = 0; i < 3; i++)
-        {
-            float y = 1.7f - i * 0.25f;
-            Texte("Signe " + signes[i], tableau, new Vector3(-1.54f, y, 1.32f), signes[i], 0.35f);
-            Cube("Emplacement " + ids[i], tableau, new Vector3(-1.545f, y, 0.95f), new Vector3(0.01f, 0.13f, 0.2f), drap, false);
-            var slot = new GameObject("Socket " + ids[i]);
-            slot.transform.SetParent(tableau, false);
-            slot.transform.position = new Vector3(-1.53f, y, 0.95f);
-            slot.transform.rotation = Quaternion.Euler(0, 0, 90f);
-            var bc = slot.AddComponent<BoxCollider>();
-            bc.isTrigger = true;
-            bc.size = new Vector3(0.18f, 0.1f, 0.24f);
-            var sc = slot.AddComponent<SocketCarte>();
-            sc.idSigneAttendu = ids[i];
-            emplacements[i] = sc;
-        }
-
-        // Rebord sous le tableau, où apparaissent les cartes (dans le désordre)
-        Cube("Rebord", tableau, new Vector3(-1.45f, 0.95f, 1.05f), new Vector3(0.22f, 0.04f, 0.95f), bois);
-        var cartes = Groupe("Cartes d'explication", tableau);
-        int[] ordre = { 2, 0, 1 };
-        for (int k = 0; k < 3; k++)
-        {
-            int i = ordre[k];
-            var carte = new GameObject("Carte : " + ids[i]);
-            carte.transform.SetParent(cartes, false);
-            carte.transform.position = new Vector3(-1.43f, 0.985f, 0.75f + k * 0.3f);
-            Cube("Papier", carte.transform, Vector3.zero, new Vector3(0.12f, 0.006f, 0.18f), drap);
-            var t = Texte("Texte", carte.transform, new Vector3(-1.43f, 0.99f, 0.75f + k * 0.3f), explications[i], 0.22f);
-            t.transform.rotation = Quaternion.Euler(90f, -90f, 0);
-            Attrapable(carte, 0.03f);
-            carte.AddComponent<CarteExplication>().idSigne = ids[i];
-        }
+        var tableau = TableauCartesSalle3.Creer(root, bois, out var cartes, out var emplacements);
 
         // Révélation et sortie
         var revel = root.gameObject.AddComponent<RevelationCrypte>();
-        revel.cartes = cartes.gameObject;
+        revel.cartes = cartes;
         revel.emplacements = emplacements;
         revel.illusion = illusion;
         revel.corps = renduCorps;
@@ -278,7 +239,7 @@ public static class GreyboxCrypte
                 aideClaire = "Regarde dans l'oculaire et tourne la molette\njusqu'à ce que l'image soit nette." },
             new AideSalle3.Etape { nom = "Le tableau", idTermine = "vampire_revelation", cibles = new[] { tableau.gameObject },
                 aideVague = "Chaque signe a une explication.\nLe tableau attend.",
-                aideClaire = "Pose chaque carte sous le signe qu'elle explique :\nbouche, ventre, ongles." },
+                aideClaire = "Place chaque carte à côté du signe qu’elle explique :\nbouche, ventre, ongles." },
         };
         root.gameObject.AddComponent<ArriveeSalle3>().aide = aide;
 
@@ -314,7 +275,6 @@ public static class GreyboxCrypte
             AssetDatabase.CreateFolder("Assets/Salle3_Vampire/Materiaux", "Greybox");
         pierre = Mat("GB_Pierre", new Color(0.35f, 0.36f, 0.4f));
         bois = Mat("GB_Bois", new Color(0.32f, 0.24f, 0.18f));
-        drap = Mat("GB_Drap", new Color(0.8f, 0.78f, 0.72f));
         interactif = Mat("GB_Interactif", new Color(0.95f, 0.65f, 0.2f));
         verre = Mat("GB_Verre", new Color(0.75f, 0.85f, 0.9f));
         nuit = Mat("GB_CielNuit", new Color(0.04f, 0.07f, 0.16f));
@@ -336,21 +296,6 @@ public static class GreyboxCrypte
         m.SetColor("_Color", c);
         EditorUtility.SetDirty(m);
         return m;
-    }
-
-    static TMPro.TextMeshPro Texte(string nom, Transform parent, Vector3 posMonde, string contenu, float taille)
-    {
-        var go = new GameObject(nom);
-        go.transform.SetParent(parent, false);
-        go.transform.position = posMonde;
-        go.transform.rotation = Quaternion.LookRotation(Vector3.left);
-        var t = go.AddComponent<TMPro.TextMeshPro>();
-        t.text = contenu;
-        t.fontSize = taille;
-        t.alignment = TMPro.TextAlignmentOptions.Center;
-        t.rectTransform.sizeDelta = new Vector2(0.4f, 0.12f);
-        t.color = new Color(0.15f, 0.1f, 0.08f);
-        return t;
     }
 
     static void Attrapable(GameObject go, float masse)
