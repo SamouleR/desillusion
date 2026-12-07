@@ -24,6 +24,7 @@ public static class GreyboxCrypte
         var modeleCorps = CorpsSalle3.Charger(out var collisionCorps);
         var modeleMicroscope = MicroscopeSalle3.Charger();
         if (modeleCorps == null || modeleMicroscope == null || !PetitsObjetsSalle3.SourcesDisponibles() ||
+            !PapiersSalle3.SourcesDisponibles() ||
             !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         var scene = EditorSceneManager.OpenScene(ScenePath);
 
@@ -122,16 +123,17 @@ public static class GreyboxCrypte
         // 2. Registre sur pupitre, à l'ouest
         var registre = Groupe("2 Registre et lettres", root);
         Cube("Pied du pupitre", registre, new Vector3(-1.3f, 0.55f, 0.1f), new Vector3(0.12f, 1.1f, 0.12f), bois);
-        Cube("Plateau incliné", registre, new Vector3(-1.25f, 1.12f, 0.1f), new Vector3(0.45f, 0.04f, 0.55f), bois)
-            .transform.rotation = Quaternion.Euler(0, 0, -20f);
+        var plateauRegistre = Cube("Plateau incliné", registre, new Vector3(-1.25f, 1.12f, 0.015f),
+            new Vector3(0.45f, 0.04f, 0.76f), bois).transform;
+        plateauRegistre.rotation = Quaternion.Euler(0, 0, -20f);
         var livre = Cube("Registre", registre, new Vector3(-1.24f, 1.16f, 0.1f), new Vector3(0.32f, 0.03f, 0.42f), interactif);
         livre.transform.rotation = Quaternion.Euler(0, 0, -20f);
-        var lettres = Cube("Lettres de la famille (apparaissent)", registre, new Vector3(-1.05f, 1.2f, 0.42f), new Vector3(0.18f, 0.01f, 0.24f), drap, false);
-        lettres.transform.rotation = Quaternion.Euler(0, 15f, -20f);
+        var lettres = PapiersSalle3.PoserCourrier(registre, plateauRegistre);
+        PapiersSalle3.PoserPlaque(murs);
         livre.AddComponent<XRSimpleInteractable>();
         var indRegistre = livre.AddComponent<IndiceObjet>();
         indRegistre.idCarnet = "vampire_registre";
-        indRegistre.phrase = "Trois morts en deux ans.\nToux, amaigrissement.";
+        indRegistre.phrase = "Trois morts dans la même famille.\nToux, amaigrissement.";
         indRegistre.aAfficher = lettres;
 
         // 3. Thermomètre au mur, près de la porte
@@ -166,6 +168,7 @@ public static class GreyboxCrypte
 
         var vueMicro = MicroscopeSalle3.Poser(modeleMicroscope, labo, new Vector3(1.14f, 0.825f, 0.25f));
         var bougeoir = PetitsObjetsSalle3.Appliquer(labo, cercueil);
+        PapiersSalle3.PoserFiche(labo);
         var lumBougie = Lumiere("Lumière bougie", bougeoir, new Vector3(0, 0.196f, 0),
             new Color(1f, 0.62f, 0.3f), 0.45f, 1.6f);
 

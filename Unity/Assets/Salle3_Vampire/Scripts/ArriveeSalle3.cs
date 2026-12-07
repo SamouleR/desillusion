@@ -13,7 +13,7 @@ public class ArriveeSalle3 : MonoBehaviour
     [TextArea] public string[] phrases =
     {
         "Nouvelle-Angleterre, hiver 1892.",
-        "Dans cette famille, trois personnes sont mortes en deux ans.\nLe frère tousse à son tour.",
+        "Dans cette famille, trois personnes sont mortes.\nLe frère tousse à son tour.",
         "Le village accuse la dernière enterrée.\nOn a ouvert sa tombe.",
     };
     public float dureeParPhrase = 6.5f;

@@ -49,6 +49,31 @@ public static class CapturesDossier
             new Vector3(0.73f, 0.10f, 0.51f), 37f, false, intensiteLumiere: 0.9f);
         if (labo != null) labo.SetActive(laboActif);
         Prendre(dossier, "5_tableau_et_registre", new Vector3(-0.2f, 1.55f, -0.2f), new Vector3(-1.45f, 1.2f, 0.65f), 62f, false);
+        var indiceRegistre = GameObject.Find("2 Registre et lettres")?.transform.Find("Registre")?.GetComponent<IndiceObjet>();
+        var courrier = indiceRegistre != null ? indiceRegistre.aAfficher : null;
+        if (courrier != null)
+        {
+            bool actif = courrier.activeSelf;
+            courrier.SetActive(true);
+            Vector3 cible = courrier.transform.position + new Vector3(0f, 0.02f, 0.14f);
+            Prendre(dossier, "17_courrier_des_brown", cible + new Vector3(0.40f, 0.54f, -0.04f),
+                cible, 42f, false, intensiteLumiere: 0.65f);
+            courrier.SetActive(actif);
+        }
+        var plaque = GameObject.Find(PapiersSalle3.NomPlaque);
+        if (plaque != null)
+        {
+            Vector3 cible = plaque.transform.position;
+            Prendre(dossier, "18_plaque_de_mercy", cible + new Vector3(0.16f, 0.17f, -0.75f),
+                cible, 32f, false, intensiteLumiere: 1.25f);
+        }
+        var fiche = GameObject.Find("Fiche du prélèvement d’Edwin Brown");
+        if (fiche != null)
+        {
+            Vector3 cible = fiche.transform.position;
+            Prendre(dossier, "19_fiche_de_prelevement", cible + new Vector3(-0.18f, 0.34f, -0.07f),
+                cible, 35f, false, intensiteLumiere: 0.48f);
+        }
 
         // Vue réelle du jeu : la torche dans la main droite, aucune lumière ajoutée
         var torche = GameObject.Find("Torche (à ramasser)");
