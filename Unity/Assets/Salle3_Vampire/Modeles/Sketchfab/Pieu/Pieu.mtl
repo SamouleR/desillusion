@@ -1,0 +1,7 @@
+newmtl initialShadingGroup
+Kd 1 1 1
+map_Kd Pieu_initialShadingGroup_Couleur.png
+newmtl typeBlinn1SG
+Kd 1 1 1
+newmtl typeBlinnSG
+Kd 1 1 1

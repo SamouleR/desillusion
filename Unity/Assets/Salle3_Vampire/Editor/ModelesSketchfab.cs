@@ -32,21 +32,6 @@ public static class ModelesSketchfab
             Poser(livre, "Registre", new[] { MatPBR("Registre", "Registre", false) },
                   taille: new Vector3(0.32f, 0.1f, 0.42f), rotation: RotLivre, ancrage: Ancrage.Bas, decalage: new Vector3(0, -0.015f, 0));
 
-        // Thermomètre : contre le mur ouest, face vers la pièce (+X)
-        var thermo = Trouver(root, "Thermomètre");
-        if (thermo != null)
-            Poser(thermo, "Thermometre", new[] { MatPBR("Thermometre", "Thermometre", true) },
-                  taille: new Vector3(0.06f, 0.3f, 0.12f), rotation: RotThermo, ancrage: Ancrage.Centre, decalage: Vector3.zero);
-
-        // Lanterne : sous l'anse (le pivot), pour qu'elle se balance avec
-        var pivot = Trouver(root, "Pivot (anse)");
-        if (pivot != null)
-        {
-            Poser(pivot, "Lanterne", new[] { MatPBR("Lanterne", "Lanterne", true) },
-                  taille: new Vector3(0.2f, 0.32f, 0.2f), rotation: RotLanterne, ancrage: Ancrage.Haut, decalage: Vector3.zero);
-            foreach (var n in new[] { "Corps", "Anse" }) CacherRendu(Trouver(pivot, n));
-        }
-
         // Loupe : le verre du modèle sur le point « Verre » (utilisé par la caméra de la loupe)
         var loupe = Trouver(root, "Loupe (attrapable)");
         if (loupe != null)
@@ -77,8 +62,6 @@ public static class ModelesSketchfab
 
     // Réglages d'orientation (ajustés à l'œil dans la scène)
     static readonly Vector3 RotLivre = new Vector3(-90, 0, 0);
-    static readonly Vector3 RotThermo = new Vector3(-90, -90, 0);
-    static readonly Vector3 RotLanterne = new Vector3(-90, 0, 0);
     static readonly Vector3 RotLoupe = new Vector3(90, 0, 0);
     static readonly Vector3 DecalageLoupe = new Vector3(0, 0.03f, 0);
 

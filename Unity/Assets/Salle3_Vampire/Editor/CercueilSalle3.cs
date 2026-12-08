@@ -30,6 +30,7 @@ public static class CercueilSalle3
         if (groupe == null) return;
         var bois = AssetDatabase.LoadAssetAtPath<Material>($"{Habillage}/Bois sombre.mat");
         var lin = AssetDatabase.LoadAssetAtPath<Material>($"{Habillage}/Lin.mat");
+        if (lin != null) { lin.SetColor("_BaseColor", new Color(0.62f, 0.56f, 0.46f)); Tissu.Appliquer(lin, 40f, 0.9f); } // garniture vieillie, moins claire
 
         // Cuve ouverte à la place de la « Caisse »
         var caisse = groupe.Find("Caisse");

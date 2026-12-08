@@ -35,7 +35,7 @@ public static class PapiersSalle3
         var courrier = new GameObject(NomCourrier);
         courrier.transform.SetParent(registre, false);
         courrier.transform.SetPositionAndRotation(
-            plateau.TransformPoint(new Vector3(0, 0.5f, 0)) + Vector3.back * 0.263f,
+            plateau.TransformPoint(new Vector3(0, 0.5f, 0)) + Vector3.back * 0.22f + plateau.right * 0.06f,
             plateau.rotation);
 
         PoserPapier(courrier.transform, "Enveloppe", "Enveloppe adressée à George Brown",
@@ -45,7 +45,7 @@ public static class PapiersSalle3
         lettre.gameObject.AddComponent<BoxCollider>().size = new Vector3(1f, 1f, 0.065f);
         lettre.gameObject.AddComponent<XRSimpleInteractable>();
         lettre.gameObject.AddComponent<LettreFamille>();
-        courrier.SetActive(false);
+        // visibles dès le début, posées à côté du registre
         return courrier;
     }
 
@@ -67,11 +67,11 @@ public static class PapiersSalle3
 
         // Le motif gravé garde un contraste minimum dans le noir, sans éclairer le mur.
         var gravure = Materiau("Plaque", Color.white, 0.23f, "Plaque");
-        gravure.SetTexture("_EmissionMap", gravure.GetTexture("_BaseMap"));
-        gravure.SetColor("_EmissionColor", new Color(0.25f, 0.23f, 0.19f));
-        // URP conserve l'émission avec ce drapeau. Le quad n'est pas marqué Contribute GI.
-        gravure.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
-        gravure.EnableKeyword("_EMISSION");
+        // Pas d'émission : la plaque se lit seulement quand on l'éclaire, comme une vraie gravure
+        gravure.SetTexture("_EmissionMap", null);
+        gravure.SetColor("_EmissionColor", Color.black);
+        gravure.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+        gravure.DisableKeyword("_EMISSION");
         EditorUtility.SetDirty(gravure);
         Primitive("Face gravée", plaque, PrimitiveType.Quad, Vector3.back * 0.01f,
             new Vector3(0.467f, 0.234f, 1f), gravure);

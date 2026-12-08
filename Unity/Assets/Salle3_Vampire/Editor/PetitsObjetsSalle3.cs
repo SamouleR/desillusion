@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 public static class PetitsObjetsSalle3
 {
     const string Dossier = "Assets/Salle3_Vampire/Modeles/Accessoires/Decor";
-    static readonly string[] Modeles = { "Livres", "Encrier", "Flacon", "Crane", "Bougeoir" }; // la sacoche est dans SacocheSalle3
+    static readonly string[] Modeles = { "Encrier", "Flacon", "Crane", "Bougeoir" }; // pile de livres : DecoVampireSalle3 // la sacoche est dans SacocheSalle3
 
     static GameObject Modele(string nom) =>
         AssetDatabase.LoadAssetAtPath<GameObject>($"{Dossier}/{nom}/{nom}.fbx");
@@ -25,7 +25,6 @@ public static class PetitsObjetsSalle3
     public static Transform Appliquer(Transform labo, Transform cercueil)
     {
         Poser("Crane", "Crâne", cercueil, new Vector3(0.73f, 0f, 0.51f), 202f);
-        Poser("Livres", "Pile de livres", labo, new Vector3(1.25f, 0.825f, 0.585f), -7f);
         Poser("Encrier", "Encrier et plume", labo, new Vector3(1.43f, 0.825f, 0.075f), -104f);
 
         var flacon = Poser("Flacon", "Flacon de colorant", labo, new Vector3(1.40f, 0.825f, -0.30f), -86f);

@@ -53,6 +53,16 @@ public class CarteExplication : MonoBehaviour, IXRSelectFilter
         retour = StartCoroutine(RangerSiLibre());
     }
 
+    /// <summary>Renvoie la carte à sa place de départ (mauvaise combinaison sur le tableau).</summary>
+    public void Ranger()
+    {
+        if (emplacement != null) return;
+        if (!corps.isKinematic) { corps.linearVelocity = Vector3.zero; corps.angularVelocity = Vector3.zero; }
+        corps.position = repos.position;
+        corps.rotation = repos.rotation;
+        transform.SetPositionAndRotation(repos.position, repos.rotation);
+    }
+
     IEnumerator RangerSiLibre()
     {
         // Laisser au socket le temps de saisir la carte lâchée dans son volume.

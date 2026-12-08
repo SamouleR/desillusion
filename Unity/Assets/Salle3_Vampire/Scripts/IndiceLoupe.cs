@@ -18,8 +18,9 @@ public class IndiceLoupe : MonoBehaviour
 
     [Tooltip("Petits objets du signe, sur le calque Loupe")]
     public GameObject detail;
-    public float distance = 0.35f;
-    public float dureeExamen = 1f;
+    public float distance = 0.45f;
+    public float dureeExamen = 0.9f;
+    [Tooltip("Son joué quand le signe est trouvé, facultatif")] public AudioClip sonTrouve;
 
     public bool Trouve { get; private set; }
     public static event Action<IndiceLoupe> SigneTrouve;
@@ -42,21 +43,42 @@ public class IndiceLoupe : MonoBehaviour
         {
             if (temps == 0f) loupe.Vibrer(0.15f, 0.05f);
             temps += Time.deltaTime;
+            loupe.Progression(temps / dureeExamen);
             if (temps >= dureeExamen) Decouvrir(loupe);
         }
-        else temps = 0;
+        else temps = Mathf.Max(0f, temps - Time.deltaTime * 0.5f); // on ne repart pas de zéro au moindre tremblement
     }
 
     void Decouvrir(Loupe loupe)
     {
         Trouve = true;
         Carnet.Ajouter(idCarnet);
-        loupe.Vibrer();
+        loupe.Confirmer();
+        if (sonTrouve != null) AudioSource.PlayClipAtPoint(sonTrouve, transform.position, 0.6f);
+        StartCoroutine(Pulsation());
         if (texte != null) texte.Montrer();
         if (detail != null)
             foreach (var t in detail.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 0;
         Debug.Log($"[Salle 3] Signe trouvé : {phrase}");
         SigneTrouve?.Invoke(this);
+    }
+
+    /// <summary>Le signe devient visible à l'œil nu avec une courte pulsation de lumière chaude.</summary>
+    System.Collections.IEnumerator Pulsation()
+    {
+        var go = new GameObject("Pulsation du signe");
+        go.transform.SetParent(transform, false);
+        var l = go.AddComponent<Light>();
+        l.type = LightType.Point;
+        l.color = new Color(1f, 0.72f, 0.45f);
+        l.range = 0.35f;
+        l.shadows = LightShadows.None;
+        for (float t = 0; t < 1f; t += Time.deltaTime / 1.2f)
+        {
+            l.intensity = Mathf.Sin(t * Mathf.PI) * 1.2f;
+            yield return null;
+        }
+        Destroy(go);
     }
 
     void TournerTexteVersJoueur()

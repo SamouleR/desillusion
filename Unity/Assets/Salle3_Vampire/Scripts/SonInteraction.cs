@@ -12,6 +12,12 @@ public class SonInteraction : MonoBehaviour
     public AudioClip clip;
     [Range(0, 1)] public float volume = 0.6f;
     public bool aussiAuLacher;
+    [Tooltip("Ne joue que quand l'objet est posé sur un support (ex. la lame sur le microscope), pas quand on le prend en main")]
+    public bool seulementSurSupport;
+    [Tooltip("Temps minimum entre deux sons : appuyer 10 fois d'affilée ne fait pas 10 bruits")]
+    public float delaiMin = 1.5f;
+
+    float dernier = -10f;
 
     AudioSource source;
     XRBaseInteractable interactable;
@@ -37,12 +43,20 @@ public class SonInteraction : MonoBehaviour
         interactable.selectExited.RemoveListener(Lache);
     }
 
-    void Prise(SelectEnterEventArgs _) => Jouer();
-    void Lache(SelectExitEventArgs _) { if (aussiAuLacher) Jouer(); }
+    void Prise(SelectEnterEventArgs a)
+    {
+        bool support = a.interactorObject is UnityEngine.XR.Interaction.Toolkit.Interactors.XRSocketInteractor;
+        if (seulementSurSupport != support) return;
+        Jouer();
+    }
+
+    void Lache(SelectExitEventArgs _) { if (aussiAuLacher && !seulementSurSupport) Jouer(); }
 
     public void Jouer()
     {
         if (clip == null) return;
+        if (Time.time - dernier < delaiMin || source.isPlaying) return;
+        dernier = Time.time;
         source.pitch = Random.Range(0.94f, 1.06f);
         source.PlayOneShot(clip, volume);
     }

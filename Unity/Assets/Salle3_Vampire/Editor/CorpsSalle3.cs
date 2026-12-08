@@ -31,6 +31,10 @@ public static class CorpsSalle3
         mat.SetFloat("_BumpScale", 0.4f);
         mat.SetFloat("_Smoothness", 0.45f);
         mat.DisableKeyword("_OCCLUSIONMAP");
+        // Linceul : toile de lin claire, avec la trame visible de près (sinon on dirait de la peau ou de la terre)
+        mat.SetColor("_BaseColor", new Color(1.15f, 1.12f, 1.05f));
+        mat.SetFloat("_Smoothness", 0.2f);
+        Tissu.Appliquer(mat, 60f, 1f);
         rendu.sharedMaterial = mat;
         rendu.shadowCastingMode = ShadowCastingMode.Off;
 

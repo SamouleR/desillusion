@@ -27,6 +27,12 @@ public class RevelationCrypte : MonoBehaviour
     public string[] indicesRequis = { "vampire_corps_examine", "vampire_registre", "vampire_froid", "vampire_bacilles_vus" };
     [Tooltip("Son joué quand les cartes apparaissent, facultatif")]
     public AudioSource sonCartes;
+    [Tooltip("Cloche jouée à chaque énigme réussie (indice clé, bonne combinaison)")]
+    public AudioSource sonValidation;
+    [Tooltip("Coup sourd quand la combinaison de cartes est fausse")]
+    public AudioSource sonRefus;
+    [Tooltip("Souffle pendant la transition en pixels de la sortie")]
+    public AudioClip sonTransition;
 
     bool revele, cartesMontrees;
 
@@ -38,17 +44,18 @@ public class RevelationCrypte : MonoBehaviour
     void OnEnable()
     {
         Carnet.EntreeAjoutee += SurCarnet;
-        SocketCarte.CarteJuste += SurCarte;
+        SocketCarte.CartePosee += SurCarte;
     }
 
     void OnDisable()
     {
         Carnet.EntreeAjoutee -= SurCarnet;
-        SocketCarte.CarteJuste -= SurCarte;
+        SocketCarte.CartePosee -= SurCarte;
     }
 
     void SurCarnet(string id)
     {
+        if (System.Array.IndexOf(indicesRequis, id) >= 0 && sonValidation != null) sonValidation.Play();
         if (cartesMontrees || cartes == null) return;
         bool complet = true;
         foreach (var r in indicesRequis) if (!Carnet.Contient(r)) complet = false;
@@ -65,12 +72,27 @@ public class RevelationCrypte : MonoBehaviour
             TexteDevantJoueur.Afficher("Des bacilles... mais il manque encore des indices.\nOuvre ton carnet (bouton X).", 6f);
     }
 
+    // Aucune indication pendant la pose : on vérifie seulement quand les 3 cartes sont posées
     void SurCarte(SocketCarte _)
     {
         if (revele) return;
-        foreach (var e in emplacements) if (e == null || !e.Juste) return;
-        revele = true;
-        StartCoroutine(Reveler());
+        foreach (var e in emplacements) if (e == null || e.Occupant == null) return;
+        bool toutJuste = true;
+        foreach (var e in emplacements) if (!e.Juste) toutJuste = false;
+        if (toutJuste)
+        {
+            revele = true;
+            foreach (var e in emplacements) e.Valider();
+            if (sonValidation != null) sonValidation.Play();
+            StartCoroutine(Reveler());
+        }
+        else
+        {
+            if (sonRefus != null) sonRefus.Play();
+            TexteDevantJoueur.Afficher("Ce n'est pas la bonne explication.\nRelis ton carnet et réessaie.", 4f);
+            foreach (var e in emplacements) e.Refuser(1.2f);
+            Debug.Log("[Salle 3] Mauvaise combinaison de cartes : elles reviennent à leur place.");
+        }
     }
 
     IEnumerator Reveler()
@@ -113,9 +135,10 @@ public class RevelationCrypte : MonoBehaviour
 
         yield return new WaitForSeconds(tempsRestant);
 
-        // sortie : particules bleues autour du joueur, puis salle 4
+        // sortie : particules bleues autour du joueur, puis la vue se défait en pixels, puis salle 4
         if (Camera.main != null) CreerParticules(Camera.main.transform.position);
-        yield return new WaitForSeconds(3f);
+        yield return new WaitForSeconds(1.2f);
+        if (Camera.main != null) yield return TransitionPixels.Fondu(Camera.main, 2.6f, true, sonTransition);
         if (!string.IsNullOrEmpty(sceneSuivante)) SceneManager.LoadScene(sceneSuivante);
     }
 

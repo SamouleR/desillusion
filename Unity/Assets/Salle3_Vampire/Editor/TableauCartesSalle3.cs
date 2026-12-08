@@ -119,6 +119,7 @@ public static class TableauCartesSalle3
         corps.interpolation = RigidbodyInterpolation.Interpolate;
         var prise = racine.gameObject.AddComponent<XRGrabInteractable>();
         prise.movementType = XRBaseInteractable.MovementType.Kinematic;
+        prise.farAttachMode = UnityEngine.XR.Interaction.Toolkit.Attachment.InteractableFarAttachMode.Near;
         prise.useDynamicAttach = true;
         prise.throwOnDetach = false;
         prise.attachEaseInTime = 0.10f;
@@ -178,8 +179,8 @@ public static class TableauCartesSalle3
     {
         string chemin = $"{Dossier}/{nom}.mat";
         var mat = AssetDatabase.LoadAssetAtPath<Material>(chemin);
-        if (mat != null) return mat;
-        mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        bool nouveau = mat == null;
+        if (nouveau) mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
         mat.SetColor("_BaseColor", teinte);
         mat.SetFloat("_Smoothness", metal ? 0.41f : 0.14f);
         mat.SetFloat("_Metallic", metal ? 0.55f : 0f);
@@ -187,12 +188,13 @@ public static class TableauCartesSalle3
         {
             var image = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Dossier}/{texture}.png");
             mat.SetTexture("_BaseMap", image);
-            mat.SetTexture("_EmissionMap", image);
         }
-        mat.SetColor("_EmissionColor", teinte * visibilite);
-        mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
-        mat.EnableKeyword("_EMISSION");
-        AssetDatabase.CreateAsset(mat, chemin);
+        // Pas d'émission : le tableau fait partie du décor, on ne le lit qu'à la lumière (torche, bougie)
+        mat.SetTexture("_EmissionMap", null);
+        mat.SetColor("_EmissionColor", Color.black);
+        mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+        mat.DisableKeyword("_EMISSION");
+        if (nouveau) AssetDatabase.CreateAsset(mat, chemin); else EditorUtility.SetDirty(mat);
         return mat;
     }
 }

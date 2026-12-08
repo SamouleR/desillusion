@@ -1,0 +1,36 @@
+newmtl Book1
+Kd 1 1 1
+map_Kd Livres12_Book1_Couleur.png
+newmtl Book2
+Kd 1 1 1
+map_Kd Livres12_Book2_Couleur.png
+newmtl Book3
+Kd 1 1 1
+map_Kd Livres12_Book3_Couleur.png
+newmtl Book4
+Kd 1 1 1
+map_Kd Livres12_Book4_Couleur.png
+newmtl Book5
+Kd 1 1 1
+map_Kd Livres12_Book5_Couleur.png
+newmtl Book6
+Kd 1 1 1
+map_Kd Livres12_Book6_Couleur.png
+newmtl Book7
+Kd 1 1 1
+map_Kd Livres12_Book7_Couleur.png
+newmtl Book8
+Kd 1 1 1
+map_Kd Livres12_Book8_Couleur.png
+newmtl Book9
+Kd 1 1 1
+map_Kd Livres12_Book9_Couleur.png
+newmtl Book10
+Kd 1 1 1
+map_Kd Livres12_Book10_Couleur.png
+newmtl Book11
+Kd 1 1 1
+map_Kd Livres12_Book11_Couleur.png
+newmtl Book12
+Kd 1 1 1
+map_Kd Livres12_Book12_Couleur.png

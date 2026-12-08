@@ -23,10 +23,10 @@ public static class TorcheEtSupports
     // Supports collés aux murs (x, z = ±1,6 : face intérieure). Le premier est celui du départ.
     static readonly Emplacement[] Supports =
     {
-        new Emplacement { nom = "Support de départ (support réel imprimé)", pos = new Vector3(1.58f, 1.25f, -0.9f), versLaPiece = Vector3.left },
+        new Emplacement { nom = "Support de départ, près du cercueil (support réel imprimé)", pos = new Vector3(-1.0f, 1.3f, 1.58f), versLaPiece = Vector3.back },
+        new Emplacement { nom = "Support de l'entrée", pos = new Vector3(1.58f, 1.25f, -0.9f), versLaPiece = Vector3.left },
         new Emplacement { nom = "Support du labo", pos = new Vector3(1.58f, 1.45f, 0.65f), versLaPiece = Vector3.left },
         new Emplacement { nom = "Support du pupitre", pos = new Vector3(-1.58f, 1.5f, -0.45f), versLaPiece = Vector3.right },
-        new Emplacement { nom = "Support du cercueil", pos = new Vector3(-1.2f, 1.5f, 1.58f), versLaPiece = Vector3.back },
     };
 
     public static GameObject Creer(Transform root)
@@ -127,7 +127,8 @@ public static class TorcheEtSupports
         var grab = torche.AddComponent<XRGrabInteractable>();
         grab.attachTransform = prise;
         grab.useDynamicAttach = false;
-        grab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
+        grab.movementType = XRBaseInteractable.MovementType.Kinematic;
+        grab.farAttachMode = UnityEngine.XR.Interaction.Toolkit.Attachment.InteractableFarAttachMode.Near; // prise au rayon : la torche vient dans la main
         grab.throwOnDetach = false;
         torche.AddComponent<PriseCollante>();
 

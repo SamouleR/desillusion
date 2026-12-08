@@ -23,6 +23,9 @@ public class Loupe : MonoBehaviour
 
     XRGrabInteractable grab;
     Camera cam;
+    LineRenderer anneau;
+    float progresDemande, progresAffiche, flash;
+    const int PointsAnneau = 48;
     RenderTexture rt;
     Transform image;
     int calque = -1;
@@ -39,6 +42,54 @@ public class Loupe : MonoBehaviour
         calque = LayerMask.NameToLayer(NomCalque);
         CreerCamera();
         CreerImage();
+        CreerAnneau();
+    }
+
+    /// <summary>Anneau doré autour du verre : il se remplit pendant l'examen d'un signe, puis clignote quand c'est trouvé.</summary>
+    void CreerAnneau()
+    {
+        var go = new GameObject("Anneau d'examen");
+        go.transform.SetParent(transform, false);
+        anneau = go.AddComponent<LineRenderer>();
+        anneau.useWorldSpace = false;
+        anneau.loop = false;
+        anneau.positionCount = 0;
+        anneau.widthMultiplier = 0.0035f;
+        anneau.numCapVertices = 2;
+        anneau.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        anneau.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
+        anneau.startColor = anneau.endColor = new Color(1f, 0.78f, 0.35f, 0.9f);
+    }
+
+    /// <summary>Appelé chaque image par un indice examiné (0 à 1). Le plus avancé gagne.</summary>
+    public void Progression(float p) => progresDemande = Mathf.Max(progresDemande, p);
+
+    /// <summary>Signe trouvé : l'anneau se ferme et clignote, la manette vibre.</summary>
+    public void Confirmer()
+    {
+        flash = 1f;
+        Vibrer(0.7f, 0.25f);
+    }
+
+    void MettreAJourAnneau(Quaternion rot, Vector3 centre)
+    {
+        progresAffiche = Mathf.MoveTowards(progresAffiche, progresDemande, Time.deltaTime * 4f);
+        progresDemande = 0f;
+        flash = Mathf.MoveTowards(flash, 0f, Time.deltaTime * 1.6f);
+        float p = flash > 0f ? 1f : progresAffiche;
+        int n = Mathf.CeilToInt(p * PointsAnneau);
+        if (n < 2) { anneau.positionCount = 0; return; }
+        anneau.transform.SetPositionAndRotation(centre, rot);
+        float r = rayonVerre * (1.08f + 0.25f * flash);
+        anneau.positionCount = n;
+        for (int i = 0; i < n; i++)
+        {
+            float a = Mathf.PI / 2f - i * Mathf.PI * 2f / PointsAnneau;
+            anneau.SetPosition(i, new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0f));
+        }
+        var c = Color.Lerp(new Color(1f, 0.78f, 0.35f, 0.85f), new Color(1f, 0.95f, 0.75f, 1f), flash);
+        anneau.startColor = anneau.endColor = c;
+        anneau.widthMultiplier = 0.0035f + 0.004f * flash;
     }
 
     void OnDestroy()
@@ -90,7 +141,7 @@ public class Loupe : MonoBehaviour
             image.gameObject.SetActive(actif);
             if (cacherQuandActif != null) foreach (var r in cacherQuandActif) if (r != null) r.enabled = !actif;
         }
-        if (!actif) return;
+        if (!actif) { if (anneau != null) anneau.positionCount = 0; progresDemande = 0f; progresAffiche = 0f; return; }
 
         // La caméra regarde dans l'axe œil -> verre, comme une vraie loupe
         Vector3 centre = PositionVerre;
@@ -106,6 +157,7 @@ public class Loupe : MonoBehaviour
         cam.fieldOfView = Mathf.Clamp(angleVerre / grossissement, 2f, 40f);
 
         image.SetPositionAndRotation(centre - dir * 0.013f, rot); // devant le verre bombé du modèle
+        MettreAJourAnneau(rot, centre - dir * 0.014f);
     }
 
     /// <summary>La caméra du joueur ne voit pas le calque « Loupe ».</summary>
@@ -117,13 +169,20 @@ public class Loupe : MonoBehaviour
         camPrincipaleReglee = oeil;
     }
 
-    /// <summary>Vrai si le point est au centre de l'image de la loupe et assez près du verre.</summary>
-    public bool Voit(Vector3 point, float distanceMax = 0.35f, float champ = 0.35f)
+    /// <summary>
+    /// Vrai si le point est derrière le verre, assez près, dans un cône assez large autour de l'axe œil -> verre.
+    /// Volontairement tolérant : on n'a pas besoin de viser au millimètre, ni en casque ni au simulateur.
+    /// </summary>
+    public bool Voit(Vector3 point, float distanceMax = 0.45f, float angleMax = 22f)
     {
         if (!cam.enabled) return false;
-        var vp = cam.WorldToViewportPoint(point);
-        if (vp.z <= 0f || vp.z > distanceMax) return false;
-        return new Vector2(vp.x - 0.5f, vp.y - 0.5f).magnitude <= champ;
+        Vector3 axe = cam.transform.forward;
+        Vector3 versPoint = point - PositionVerre;
+        float d = versPoint.magnitude;
+        if (d > distanceMax || d < 0.005f) return false;
+        // Tout près du verre, le cône s'élargit (on « colle » la loupe au signe)
+        float tolerance = angleMax + Mathf.Lerp(18f, 0f, Mathf.InverseLerp(0.04f, 0.2f, d));
+        return Vector3.Angle(axe, versPoint) <= tolerance;
     }
 
     public void Vibrer(float force = 0.5f, float duree = 0.15f)

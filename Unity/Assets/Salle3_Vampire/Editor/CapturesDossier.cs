@@ -47,6 +47,15 @@ public static class CapturesDossier
         Prendre(dossier, "29_sacoche_loupe_dedans", new Vector3(-0.62f, 0.75f, 0.02f), new Vector3(-0.62f, 0.05f, 0.42f), 50f, false, intensiteLumiere: 0.9f);
         Prendre(dossier, "30_thermometre_de_biais", new Vector3(-0.2f, 1.5f, -0.9f), new Vector3(-1.05f, 1.42f, -1.57f), 55f, false, intensiteLumiere: 1.0f);
         Prendre(dossier, "31_toiles_sans_lumiere", new Vector3(0.2f, 1.6f, -0.6f), new Vector3(-0.2f, 1.7f, 1.6f), 80f, false, false);
+        Prendre(dossier, "32_coffre_pieux_tableau", new Vector3(0.45f, 1.5f, 0.35f), new Vector3(1.1f, 1.0f, 1.45f), 60f, false, intensiteLumiere: 1.2f);
+        Prendre(dossier, "33_ail_porte_cimetiere", new Vector3(0.1f, 1.5f, -0.4f), new Vector3(0.2f, 1.6f, -1.6f), 75f, false, intensiteLumiere: 1.2f);
+        Prendre(dossier, "34_mur_est_tableau_table", new Vector3(0.0f, 1.55f, -0.2f), new Vector3(1.6f, 1.4f, 0.0f), 70f, false, intensiteLumiere: 1.2f);
+        Prendre(dossier, "35_mur_ouest_abbaye_chandelier", new Vector3(0.3f, 1.5f, -0.2f), new Vector3(-1.5f, 1.4f, 0.8f), 75f, false, intensiteLumiere: 1.2f);
+        Prendre(dossier, "36_thermometre_de_pres", new Vector3(-1.0f, 1.5f, -1.15f), new Vector3(-1.05f, 1.45f, -1.59f), 50f, false, intensiteLumiere: 0.8f);
+        Prendre(dossier, "37_bougie_pupitre", new Vector3(-0.8f, 1.55f, -0.6f), new Vector3(-1.4f, 1.2f, -0.1f), 60f, false, false);
+        Prendre(dossier, "38_candelabre_coin", new Vector3(0.55f, 1.5f, -0.55f), new Vector3(1.36f, 0.95f, -1.36f), 60f, false, false);
+        Prendre(dossier, "39_torche_depart", new Vector3(-0.3f, 1.55f, 0.45f), new Vector3(-1.0f, 1.35f, 1.58f), 60f, false, false);
+        Prendre(dossier, "40_pupitre_lettres", new Vector3(-0.7f, 1.65f, -0.1f), new Vector3(-1.3f, 1.15f, -0.15f), 60f, false, false);
         Prendre(dossier, "16_crane", new Vector3(0.38f, 0.50f, -0.08f),
             new Vector3(0.73f, 0.10f, 0.51f), 37f, false, intensiteLumiere: 0.9f);
         if (labo != null) labo.SetActive(laboActif);

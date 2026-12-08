@@ -54,11 +54,10 @@ static class TestParcoursSalle3
 
         // Carnet ouvert devant la caméra
         CarnetVisuel.Instance.Ouvrir();
-        yield return new WaitForSeconds(0.3f);
+        yield return new WaitForSeconds(1.2f);
         var cam = Camera.main;
         var livre = CarnetVisuel.Instance.transform.Find("Livre");
-        livre.position = cam.transform.position + cam.transform.forward * 0.4f;
-        livre.rotation = Quaternion.LookRotation(cam.transform.forward, Vector3.up);
+        // position réelle du carnet (en bas à droite de la vue), sans la forcer
         yield return new WaitForEndOfFrame();
         Capturer(cam, Path.Combine(dossier, "carnet_ouvert.png"));
         CarnetVisuel.Instance.Fermer();

@@ -5,8 +5,6 @@ Textures réduites en 1024 px et converties pour URP. Adaptations de géométrie
   https://sketchfab.com/3d-models/aa27d07ebf114ecbaebff69e3ba888ad
 - Registre : "Book Open" par FlukierJupiter
   https://sketchfab.com/3d-models/bcc69dacd1bc4eadaf4b9fc0d6e2430b
-- Thermomètre : "Thermomètre train CIWL" par ElyHADDAD29
-  https://sketchfab.com/3d-models/12f8507c2eae4ce6a73b322a78a2c0c6
 - Torche et support mural : "Medieval torch" par vadim92.34
   https://sketchfab.com/3d-models/fbd798f73d394df8b7536eaee14b3d55
 - Flamme animée : tirée de "Torch" par DJMaesen (bumstrum)
@@ -22,7 +20,6 @@ Textures réduites en 1024 px et converties pour URP. Adaptations de géométrie
   Articulation redressée, molettes séparées pour la mise au point et repères de jeu ajoutés.
 - Mercy Brown : "Victorian Woman dress 3d model" par abauerenator
   https://sketchfab.com/3d-models/victorian-woman-dress-3d-model-36195b0dbc59401aab9c30439055eded
-  Modèle couché, avant-bras rabattu, robe ajustée à la cuve et maillage simplifié pour le Quest.
   Version debout rescalée et simplifiée pour les apparitions, avec un matériau spectral original.
 - Corps sous linceul : "Dead body" par Mehdi Shahsavan (ahmagh2e)
   https://sketchfab.com/3d-models/dead-body-a44e1e2504e2449d8e46629dc03b1c9a
@@ -33,3 +30,19 @@ Textures réduites en 1024 px et converties pour URP. Adaptations de géométrie
 - Sacoche du médecin : "Bloodied Medical Bag" par Kevin Lopez Cuevas (kllopezcuevas)
   https://sketchfab.com/3d-models/bloodied-medical-bag-aef1b9c9552a407c883ced922e520d27
   Licence CC BY-NC 4.0 (pas d'usage commercial : OK pour un projet d'école, à remplacer si le jeu devenait commercial).
+- Livres de la bibliothèque : "12 Old Books" par Pedro Belthori (pedrobelthori)
+  https://sketchfab.com/3d-models/12-old-books-d845597f22d8454cb9775dc8018bc5a8
+  Livres redressés, mis à l'échelle et rangés par script ; titres inventés imprimés sur les dos.
+- Pile de livres du labo : "Medieval Book Stack" par GetDeadEntertainment
+  https://sketchfab.com/3d-models/medieval-book-stack-0ea43f7fdcb7411cb1123b987f297d41
+- Cadres dorés : "Victorian Framed Painting - PBR Game Ready" par Matthew Collings (mtcollings)
+  https://sketchfab.com/3d-models/victorian-framed-painting-pbr-game-ready-b2895c1c3b42401a949deac049e0051d
+  Toile d'origine gardée pour un tableau, remplacée par des peintures du domaine public pour les autres (voir Modeles/Peintures).
+- Tresse d'ail : "Garlic (Game Ready / 2K PBR)" par Meerschaum Digital (meerschaumdigital)
+  https://sketchfab.com/3d-models/garlic-game-ready-2k-pbr-65c61cd8b9be4d7eb66c201833cb7765
+- Pieux : "Vampire Hunter Stake Model" par DMUNOSNC
+  https://sketchfab.com/3d-models/vampire-hunter-stake-model-a7b05f15639049798a22ae3976000dc4
+- Coffre : "Old wooden chest" par Yury Misiyuk (Tim0)
+  https://sketchfab.com/3d-models/old-wooden-chest-45f93c78e5174036801bfb535c139ac7
+- Chandelier de fer : "Candelabra" par BitGem (bitgem)
+  https://sketchfab.com/3d-models/candelabra-89f71a03a338491c92ada680e6f51749

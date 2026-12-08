@@ -25,6 +25,7 @@ public class MoletteMiseAuPoint : MonoBehaviour
     float hauteurPrec;
     bool enMain;
     float dernierCran;
+    [Tooltip("Tic mécanique à chaque cran")] public AudioSource sonCran;
 
     void Awake() => interactable = GetComponent<XRSimpleInteractable>();
 
@@ -73,6 +74,7 @@ public class MoletteMiseAuPoint : MonoBehaviour
             Debug.Log($"[Salle 3] Molette : {valeur:0.00}");
 #endif
             if (interactable.firstInteractorSelecting is XRBaseInputInteractor m) m.SendHapticImpulse(0.15f, 0.03f);
+            if (sonCran != null) { sonCran.pitch = Random.Range(0.92f, 1.08f); sonCran.Play(); }
         }
     }
 }

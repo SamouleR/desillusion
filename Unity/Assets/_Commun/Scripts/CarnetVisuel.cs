@@ -9,7 +9,8 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Carnet du joueur, commun aux 4 salles. Créé tout seul au lancement : rien à poser dans les scènes.
-/// Bouton X (manette gauche) ou touche C dans l'éditeur : ouvre / ferme le carnet dans la main gauche.
+/// Bouton X (manette gauche) ou touche C dans l'éditeur : un petit carnet de cuir apparaît en bas à droite
+/// de la vue et s'ouvre (la couverture tourne), puis se referme au deuxième appui.
 /// Page de gauche : les découvertes de la salle en cours (« ? » tant qu'elles manquent).
 /// Page de droite : ce qu'on a compris dans les salles précédentes, puis « À faire » (Carnet.Objectif).
 /// À chaque nouvelle note décrite, un petit message rappelle d'ouvrir le carnet.
@@ -19,13 +20,17 @@ public class CarnetVisuel : MonoBehaviour
 {
     public static CarnetVisuel Instance { get; private set; }
 
-    const float LargeurPage = 0.16f, HauteurPage = 0.21f;
-    Transform livre, mainGauche, cam;
+    const float LargeurPage = 0.105f, HauteurPage = 0.145f, DureeOuverture = 0.8f, DelaiAppui = 0.35f;
+    // Position dans la vue : en bas à droite, assez près pour être lu, sans cacher le centre
+    static readonly Vector3 PositionVue = new Vector3(0.13f, -0.115f, 0.36f);
+    Transform livre, couverture, cam;
+    float ouverture; // 0 = fermé, 1 = ouvert
     TextMeshPro pageGauche, pageDroite, rappel;
     Coroutine rappelEnCours;
     AudioSource son;
     bool ouvert;
     bool premiereNote = true;
+    float dernierAppui = -10f;
 #if ENABLE_INPUT_SYSTEM
     InputAction bouton;
 #endif
@@ -76,7 +81,7 @@ public class CarnetVisuel : MonoBehaviour
 #endif
     }
 
-    void SurScene(Scene s, LoadSceneMode m) { mainGauche = null; cam = null; Fermer(); }
+    void SurScene(Scene s, LoadSceneMode m) { cam = null; ouvert = false; ouverture = 0f; if (livre != null) livre.gameObject.SetActive(false); }
 
     void SurObjectif(string _) { if (ouvert) Remplir(); }
 
@@ -90,7 +95,20 @@ public class CarnetVisuel : MonoBehaviour
         rappelEnCours = StartCoroutine(Rappel(msg));
     }
 
-    public void Basculer() { if (ouvert) Fermer(); else Ouvrir(); }
+    // Anti-spam : un appui pendant l'animation est ignoré, et jamais deux appuis trop rapprochés
+    public void Basculer()
+    {
+        bool enMouvement = ouverture > 0f && ouverture < 1f;
+        if (enMouvement || Time.unscaledTime - dernierAppui < DelaiAppui) return;
+        dernierAppui = Time.unscaledTime;
+        if (ouvert) Fermer(); else Ouvrir();
+    }
+
+    void JouerPage()
+    {
+        if (son.clip == null || son.isPlaying) return;
+        son.Play();
+    }
 
     public void Ouvrir()
     {
@@ -98,13 +116,13 @@ public class CarnetVisuel : MonoBehaviour
         Remplir();
         livre.gameObject.SetActive(true);
         rappel.gameObject.SetActive(false);
-        if (son.clip != null) son.Play();
+        JouerPage();
     }
 
     public void Fermer()
     {
-        ouvert = false;
-        if (livre != null) livre.gameObject.SetActive(false);
+        ouvert = false; // l'animation referme la couverture puis cache le carnet
+        JouerPage();
     }
 
     void Update()
@@ -113,17 +131,22 @@ public class CarnetVisuel : MonoBehaviour
         if (bouton != null && bouton.WasPressedThisFrame()) Basculer();
 #endif
         if (cam == null && Camera.main != null) cam = Camera.main.transform;
-        if (mainGauche == null) mainGauche = TrouverMainGauche();
         if (cam == null) return;
 
-        if (ouvert)
+        // Animation en deux temps : le carnet fermé monte dans la vue (0 à 0,35), puis la couverture
+        // tourne autour du dos vers le joueur, comme un vrai livre (0,35 à 1). La fermeture rejoue l'inverse.
+        ouverture = Mathf.MoveTowards(ouverture, ouvert ? 1f : 0f, Time.deltaTime / DureeOuverture);
+        float m = Lisse(Mathf.Clamp01(ouverture / 0.35f));
+        float e = Lisse(Mathf.Clamp01((ouverture - 0.35f) / 0.65f));
+        if (couverture != null) couverture.localRotation = Quaternion.Euler(0, 172f * e, 0);
+        if (!ouvert && ouverture <= 0f && livre.gameObject.activeSelf) livre.gameObject.SetActive(false);
+
+        if (livre.gameObject.activeSelf)
         {
-            // Le carnet est tenu dans la main gauche, tourné vers les yeux
-            Vector3 pos = mainGauche != null
-                ? mainGauche.position + mainGauche.forward * 0.09f + Vector3.up * 0.06f
-                : cam.position + cam.forward * 0.42f - cam.up * 0.12f;
-            livre.position = pos;
-            livre.rotation = Quaternion.LookRotation(pos - cam.position, Vector3.up);
+            // En bas à droite de la vue, tourné vers les yeux ; un peu décalé vers la droite quand il est fermé
+            var local = PositionVue + new Vector3(LargeurPage * 0.5f * (1f - e), -0.09f * (1f - m), 0);
+            livre.position = cam.TransformPoint(local);
+            livre.rotation = cam.rotation * Quaternion.LookRotation(PositionVue.normalized, Vector3.up) * Quaternion.Euler(-12f, 0, 0);
         }
         if (rappel.gameObject.activeSelf)
         {
@@ -132,12 +155,7 @@ public class CarnetVisuel : MonoBehaviour
         }
     }
 
-    static Transform TrouverMainGauche()
-    {
-        foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
-            if (t.name == "Left Controller" || t.name == "LeftHand Controller" || t.name == "Left Hand") return t;
-        return null;
-    }
+    static float Lisse(float t) => t * t * (3f - 2f * t);
 
     IEnumerator Rappel(string texte)
     {
@@ -183,19 +201,32 @@ public class CarnetVisuel : MonoBehaviour
 
     void Construire()
     {
+        var cuir = Opaque(new Color(0.24f, 0.13f, 0.08f));
+        var tranche = Opaque(new Color(0.8f, 0.76f, 0.66f));
+        var tex = TexturePapier();
+
         livre = new GameObject("Livre").transform;
         livre.SetParent(transform, false);
-        var couverture = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        Destroy(couverture.GetComponent<Collider>());
-        couverture.name = "Couverture";
-        couverture.transform.SetParent(livre, false);
-        couverture.transform.localPosition = new Vector3(0, 0, 0.006f);
-        couverture.transform.localScale = new Vector3(LargeurPage * 2f + 0.016f, HauteurPage + 0.016f, 0.008f);
-        couverture.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Sprites/Default")) { color = new Color(0.22f, 0.12f, 0.07f) };
+        // Le dos du carnet est en x = 0 ; la partie droite (4e de couverture + pages) reste fixe
+        Bloc("Quatrième de couverture", new Vector3(LargeurPage / 2f, 0, 0.004f), new Vector3(LargeurPage + 0.006f, HauteurPage + 0.008f, 0.003f), cuir);
+        Bloc("Tranche des pages", new Vector3(LargeurPage / 2f, 0, 0.0012f), new Vector3(LargeurPage - 0.002f, HauteurPage - 0.002f, 0.0024f), tranche);
+        Bloc("Dos", new Vector3(-0.0015f, 0, 0.002f), new Vector3(0.004f, HauteurPage + 0.008f, 0.008f), cuir);
+        pageDroite = Page("Page droite", livre, new Vector3(LargeurPage / 2f, 0, -0.0006f), tex); // devant le bloc de pages
 
-        var tex = TexturePapier();
-        pageGauche = Page("Page gauche", new Vector3(-LargeurPage / 2f - 0.002f, 0, 0), tex, -4f);
-        pageDroite = Page("Page droite", new Vector3(LargeurPage / 2f + 0.002f, 0, 0), tex, 4f);
+        // Couverture : pivote autour du dos (x = 0) ; sa face intérieure porte la page de gauche
+        couverture = new GameObject("Couverture (charnière)").transform;
+        couverture.SetParent(livre, false);
+        var plat = Bloc("Plat de couverture", new Vector3(LargeurPage / 2f, 0, -0.0032f), new Vector3(LargeurPage + 0.006f, HauteurPage + 0.008f, 0.003f), cuir);
+        plat.SetParent(couverture, true);
+        var elastique = Bloc("Élastique", new Vector3(LargeurPage * 0.86f, 0, -0.0052f), new Vector3(0.004f, HauteurPage + 0.009f, 0.0006f), Opaque(new Color(0.08f, 0.05f, 0.04f)));
+        elastique.SetParent(couverture, true);
+        // Page de gauche : collée à l'intérieur de la couverture, visible quand elle est rabattue à gauche
+        var gauche = new GameObject("Support page gauche").transform;
+        gauche.SetParent(couverture, false);
+        gauche.localPosition = new Vector3(LargeurPage / 2f, 0, -0.0011f); // côté intérieur de la couverture (vers les pages)
+        gauche.localRotation = Quaternion.Euler(0, 180f, 0);
+        pageGauche = Page("Page gauche", gauche, Vector3.zero, tex);
+        livre.gameObject.SetActive(false);
 
         var r = new GameObject("Rappel du carnet");
         r.transform.SetParent(transform, false);
@@ -210,32 +241,56 @@ public class CarnetVisuel : MonoBehaviour
         rappel.rectTransform.sizeDelta = new Vector2(0.7f, 0.12f);
     }
 
-    TextMeshPro Page(string nom, Vector3 pos, Texture2D tex, float angle)
+    Transform Bloc(string nom, Vector3 pos, Vector3 taille, Material mat)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        Destroy(go.GetComponent<Collider>());
+        go.name = nom;
+        go.transform.SetParent(livre, false);
+        go.transform.localPosition = pos;
+        go.transform.localScale = taille;
+        go.GetComponent<Renderer>().sharedMaterial = mat;
+        return go.transform;
+    }
+
+    TextMeshPro Page(string nom, Transform parent, Vector3 pos, Texture2D tex)
     {
         var page = new GameObject(nom).transform;
-        page.SetParent(livre, false);
+        page.SetParent(parent, false);
         page.localPosition = pos;
-        page.localRotation = Quaternion.Euler(0, angle, 0);
         var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
         Destroy(q.GetComponent<Collider>());
         q.transform.SetParent(page, false);
-        q.transform.localPosition = new Vector3(0, 0, 0.001f);
-        q.transform.localScale = new Vector3(LargeurPage, HauteurPage, 1f);
-        q.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Sprites/Default")) { mainTexture = tex, color = new Color(0.86f, 0.82f, 0.72f) };
+        q.transform.localPosition = new Vector3(0, 0, 0.0004f);
+        q.transform.localScale = new Vector3(LargeurPage - 0.004f, HauteurPage - 0.004f, 1f);
+        var mp = Opaque(new Color(0.86f, 0.82f, 0.72f));
+        mp.mainTexture = tex;
+        if (mp.HasProperty("_BaseMap")) mp.SetTexture("_BaseMap", tex);
+        q.GetComponent<Renderer>().sharedMaterial = mp;
 
         var t = new GameObject("Texte");
         t.transform.SetParent(page, false);
         var tmp = t.AddComponent<TextMeshPro>();
         var police = Resources.Load<TMP_FontAsset>("Polices/IMFellEnglish SDF");
         if (police != null) tmp.font = police;
-        tmp.fontSize = 0.105f;
+        tmp.fontSize = 0.07f;
         tmp.color = new Color(0.18f, 0.1f, 0.05f);
         tmp.alignment = TextAlignmentOptions.TopLeft;
         tmp.textWrappingMode = TextWrappingModes.Normal;
         tmp.overflowMode = TextOverflowModes.Truncate;
-        tmp.rectTransform.sizeDelta = new Vector2(LargeurPage - 0.022f, HauteurPage - 0.022f);
+        tmp.rectTransform.sizeDelta = new Vector2(LargeurPage - 0.016f, HauteurPage - 0.016f);
         tmp.sortingOrder = 1;
         return tmp;
+    }
+
+    // Matériau opaque non éclairé qui écrit la profondeur : sans ça, les faces du carnet
+    // se dessinaient dans le désordre pendant l'ouverture (couverture visible à travers les pages)
+    static Material Opaque(Color c)
+    {
+        var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Sprites/Default");
+        var mat = new Material(sh) { color = c };
+        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", c);
+        return mat;
     }
 
     static Texture2D TexturePapier()

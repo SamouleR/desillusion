@@ -19,6 +19,8 @@ public class VueMicroscope : MonoBehaviour
     [Tooltip("Distance tête - oculaire (m) pour regarder dedans")] public float distanceOeil = 0.25f;
     [Range(0, 1)] public float reglageNet = 0.65f;
     public float tolerance = 0.06f;
+    [Tooltip("Petit clic quand on se met à regarder dans l'oculaire")] public AudioSource sonRegard;
+    bool regardaitAvant;
 
     public bool BacillesVus { get; private set; }
     public bool ObservationEnCours { get; private set; }
@@ -68,6 +70,8 @@ public class VueMicroscope : MonoBehaviour
         if (lamePrete && viseOculaire && !forceEditeur) PlacerSurOculaire(cam);
         ObservationEnCours = lamePrete && (viseOculaire || forceEditeur);
         if (vue != null) vue.SetActive(ObservationEnCours);
+        if (ObservationEnCours && !regardaitAvant && sonRegard != null && !sonRegard.isPlaying) sonRegard.Play();
+        regardaitAvant = ObservationEnCours;
         if (texte != null) texte.gameObject.SetActive(ObservationEnCours && BacillesVus);
         if (!ObservationEnCours || vue == null) { tempsNet = 0; return; }
 

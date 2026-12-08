@@ -91,7 +91,9 @@ public static class GreyboxCrypte
         rbLoupe.isKinematic = true; // rangée dans la sacoche : elle ne bouge pas avant d'être prise
         var grabLoupe = loupeGo.AddComponent<XRGrabInteractable>();
         grabLoupe.attachTransform = manche.transform;
-        grabLoupe.movementType = XRBaseInteractable.MovementType.VelocityTracking;
+        // Cinématique : la loupe suit la main sans être repoussée par le corps ou le cercueil (plus de tremblements)
+        grabLoupe.movementType = XRBaseInteractable.MovementType.Kinematic;
+        grabLoupe.farAttachMode = UnityEngine.XR.Interaction.Toolkit.Attachment.InteractableFarAttachMode.Near; // prise au rayon : elle vient dans la main
         grabLoupe.throwOnDetach = false;
         loupeGo.AddComponent<LibererApresPrise>();
         var loupe = loupeGo.AddComponent<Loupe>();
@@ -118,22 +120,14 @@ public static class GreyboxCrypte
         var indRegistre = livre.AddComponent<IndiceObjet>();
         indRegistre.idCarnet = "vampire_registre";
         indRegistre.phrase = "Trois morts dans la même famille.\nToux, amaigrissement.";
-        indRegistre.aAfficher = lettres;
+        indRegistre.aAfficher = null; // les lettres sont visibles dès le début, posées à côté du registre
         AjouterSon(livre, "PageTourne", 0.7f);
         foreach (var lf in lettres.GetComponentsInChildren<LettreFamille>(true)) AjouterSon(lf.gameObject, "PapierPrise", 0.6f);
 
         // 3. Thermomètre vissé au mur sud, près de la porte (il ne se décroche pas : on le touche pour lire)
         var froid = Groupe("3 Thermomètre", root);
-        var thermo = Cube("Thermomètre", froid, new Vector3(-1.05f, 1.42f, -1.575f), new Vector3(0.04f, 0.3f, 0.06f), interactif);
-        thermo.transform.rotation = Quaternion.Euler(0, -90f, 0); // face vers la pièce (+Z)
-        thermo.AddComponent<XRSimpleInteractable>();
-        var indThermo = thermo.AddComponent<IndiceObjet>();
-        indThermo.idCarnet = "vampire_froid";
-        indThermo.phrase = "-8 °C\nIl gèle dans la crypte.";
-        indThermo.hauteurTexte = 0.05f;
-        indThermo.decalageTexte = new Vector3(0.28f, 0f, 0.32f); // à côté, loin du mur : lisible même de biais
-        indThermo.largeurTexte = 0.38f;
-        indThermo.tailleTexte = 0.5f;
+        // On le lit en s'approchant : la colonne rouge s'arrête à -8 °C sur l'échelle (pas de clic, pas de texte qui flotte)
+        var thermo = ThermometreSalle3.Creer(froid, new Vector3(-1.05f, 1.45f, -1.594f), Vector3.forward, bois, verre);
 
         // 4. Table de labo à l'est
         var labo = Groupe("4 Laboratoire", root);
@@ -149,8 +143,10 @@ public static class GreyboxCrypte
         lameComp.mouchoir = mouchoir.transform;
         AccessoiresSalle3.Mouchoir(mouchoir);
         AccessoiresSalle3.Lame(lame, lameComp);
-        AjouterSon(mouchoir, "PapierFroisse", 0.45f);
-        AjouterSon(lame, "VerreClink", 0.35f);
+        // Mouchoir : silencieux. Lame : petit tintement seulement quand elle se cale sur la platine du microscope
+        AjouterSon(lame, "VerreClink", 0.4f);
+        var sonLame = lame.GetComponent<SonInteraction>();
+        if (sonLame != null) sonLame.seulementSurSupport = true;
 
         var vueMicro = MicroscopeSalle3.Poser(modeleMicroscope, labo, new Vector3(1.14f, 0.825f, 0.25f));
         var bougeoir = PetitsObjetsSalle3.Appliquer(labo, cercueil);
@@ -158,6 +154,19 @@ public static class GreyboxCrypte
         var lumBougie = Lumiere("Lumière bougie", bougeoir, new Vector3(0, 0.196f, 0),
             new Color(1f, 0.62f, 0.3f), 0.45f, 1.6f);
         vueMicro.platine.sonPose = ChargerSon("MicroscopeClic");
+        // Sons du microscope : clic quand on regarde dans l'oculaire, tic à chaque cran de la molette
+        if (vueMicro.oculaire != null)
+        {
+            vueMicro.sonRegard = SourceVoix(vueMicro.oculaire, 0.6f);
+            vueMicro.sonRegard.clip = ChargerSon("MicroscopeClic");
+            vueMicro.sonRegard.volume = 0.45f;
+        }
+        if (vueMicro.molette != null)
+        {
+            vueMicro.molette.sonCran = SourceVoix(vueMicro.molette.transform, 0.6f);
+            vueMicro.molette.sonCran.clip = ChargerSon("MicroscopeCran");
+            vueMicro.molette.sonCran.volume = 0.35f;
+        }
         SonEnBoucle("Son : bougie", bougeoir, new Vector3(0, 0.19f, 0), "Bougie", 0.18f, 0.3f, 1.8f);
 
         // Fin de l'enquête : plus de spot qui s'allume (pas d'électricité en 1892), le carnet et les textes guident
@@ -191,6 +200,16 @@ public static class GreyboxCrypte
         carnet.loupe = grabLoupe;
         revel.sonCartes = SourceVoix(tableau.transform, 0.8f);
         revel.sonCartes.clip = ChargerSon("PageTourne");
+        // Cloche lointaine à chaque énigme réussie, coup sourd si la combinaison de cartes est fausse
+        var validation = new GameObject("Son : validation d'énigme");
+        validation.transform.SetParent(root, false);
+        revel.sonValidation = validation.AddComponent<AudioSource>();
+        revel.sonValidation.playOnAwake = false; revel.sonValidation.spatialBlend = 0f; revel.sonValidation.volume = 0.55f;
+        revel.sonValidation.clip = ChargerSon("Validation");
+        revel.sonRefus = SourceVoix(tableau.transform, 0.5f);
+        revel.sonRefus.clip = ChargerSon("Refus");
+        revel.sonRefus.volume = 0.8f;
+        revel.sonTransition = ChargerSon("TransitionPixels");
 
         // Brume et neige : simples repères pour plus tard
         Marqueur("Neige qui entre par la porte (particules)", root, new Vector3(0, 0.1f, -1.4f));
@@ -233,9 +252,9 @@ public static class GreyboxCrypte
         aide.etapes = new[]
         {
             new AideSalle3.Etape { nom = "Prendre la torche", idTermine = "vampire_torche_prise", cibles = new[] { grabTorche != null ? grabTorche.gameObject : null },
-                objectif = "Prendre la torche accrochée au mur.",
+                objectif = "Prendre la torche accrochée au mur, près du cercueil.",
                 aideVague = "Il fait trop noir pour enquêter.\nUne flamme brûle près de toi.",
-                aideClaire = "Attrape la torche accrochée au mur, à ta droite.\nAppuie une fois sur la gâchette pour la prendre." },
+                aideClaire = "Attrape la torche accrochée au mur,\nà côté de la croix dorée, près du cercueil.\nAppuie une fois sur la gâchette pour la prendre." },
             new AideSalle3.Etape { nom = "Prendre la loupe", idTermine = "vampire_loupe_prise", cibles = new[] { loupeGo },
                 objectif = "Trouver un instrument pour examiner le corps.",
                 aideVague = "Le médecin n'est pas venu les mains vides.\nSa sacoche est ouverte au pied du cercueil.",
@@ -251,7 +270,7 @@ public static class GreyboxCrypte
             new AideSalle3.Etape { nom = "Le froid", idTermine = "vampire_froid", cibles = new[] { thermo },
                 objectif = "Comprendre pourquoi le corps est si bien conservé.",
                 aideVague = "Pourquoi le corps est-il si bien conservé ?\nRegarde près de la porte.",
-                aideClaire = "Touche le thermomètre fixé au mur, près de la porte." },
+                aideClaire = "Approche-toi du thermomètre fixé au mur, près de la porte,\net lis la température." },
             new AideSalle3.Etape { nom = "Préparer la lame", idTermine = "vampire_lame_preparee", cibles = new[] { mouchoir, lame },
                 objectif = "Chercher la maladie chez les vivants : le mouchoir du frère.",
                 aideVague = "Le frère tousse encore.\nSon mouchoir est resté sur la table.",
@@ -307,6 +326,7 @@ public static class GreyboxCrypte
         HabillageCrypte.Appliquer(root);
         ModelesSketchfab.Appliquer(root);
         DecorSalle3.Appliquer(root);
+        DecoVampireSalle3.Appliquer(root);
         CercueilSalle3.Appliquer(root);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
@@ -423,6 +443,7 @@ public static class GreyboxCrypte
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         var g = go.AddComponent<XRGrabInteractable>();
         g.movementType = XRBaseInteractable.MovementType.VelocityTracking;
+        g.farAttachMode = UnityEngine.XR.Interaction.Toolkit.Attachment.InteractableFarAttachMode.Near; // prise au rayon : l'objet vient dans la main
         g.throwOnDetach = false;
     }
 
