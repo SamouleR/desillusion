@@ -297,7 +297,7 @@ public static class GreyboxCrypte
         if (musique != null)
         {
             var m = Groupe("Son : musique d'ambiance", root).gameObject.AddComponent<AudioSource>();
-            m.clip = musique; m.loop = true; m.playOnAwake = true; m.volume = 0.22f; m.spatialBlend = 0f;
+            m.clip = musique; m.loop = true; m.playOnAwake = true; m.volume = 0.16f; m.spatialBlend = 0f;
         }
 
         // Bibliothèque et sacoche du médecin (la loupe est rangée dedans)
@@ -325,10 +325,31 @@ public static class GreyboxCrypte
     /// <summary>Son libre de droits rangé dans Sons/Ambiance (mp3 ou wav). Null s'il n'y est pas encore.</summary>
     static AudioClip ChargerSon(string nom)
     {
-        var c = AssetDatabase.LoadAssetAtPath<AudioClip>($"{DossierSons}/{nom}.mp3") ??
-                AssetDatabase.LoadAssetAtPath<AudioClip>($"{DossierSons}/{nom}.wav");
+        string chemin = null;
+        foreach (var ext in new[] { ".ogg", ".mp3", ".wav" })
+            if (AssetDatabase.LoadAssetAtPath<AudioClip>(DossierSons + "/" + nom + ext) != null) { chemin = DossierSons + "/" + nom + ext; break; }
+        if (chemin != null) ReglerImportSon(chemin);
+        var c = chemin != null ? AssetDatabase.LoadAssetAtPath<AudioClip>(chemin) : null;
         if (c == null) Debug.LogWarning($"[Salle 3] Son absent (pas grave, le jeu marche sans) : {DossierSons}/{nom}");
         return c;
+    }
+
+    /// <summary>Sons longs (vent, musique) lus en streaming, sons courts chargés en mémoire : léger pour le Quest.</summary>
+    static void ReglerImportSon(string chemin)
+    {
+        var imp = AssetImporter.GetAtPath(chemin) as AudioImporter;
+        if (imp == null) return;
+        var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(chemin);
+        bool long_ = clip != null && clip.length > 20f;
+        var reg = imp.defaultSampleSettings;
+        var type = long_ ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad;
+        if (reg.loadType == type && reg.compressionFormat == AudioCompressionFormat.Vorbis && imp.forceToMono) return;
+        reg.loadType = type;
+        reg.compressionFormat = AudioCompressionFormat.Vorbis;
+        reg.quality = 0.6f;
+        imp.defaultSampleSettings = reg;
+        imp.forceToMono = true;
+        imp.SaveAndReimport();
     }
 
     static void AjouterSon(GameObject objet, string nom, float volume)
