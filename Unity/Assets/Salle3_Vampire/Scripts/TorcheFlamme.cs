@@ -26,7 +26,7 @@ public class TorcheFlamme : MonoBehaviour
         if (lumiere == null) return;
         float t = Time.time * 9f + graine;
         float n = Mathf.PerlinNoise(t, 0.3f) * 0.7f + Mathf.PerlinNoise(t * 2.3f, 1.7f) * 0.3f;
-        lumiere.intensity = intensite * (1f - vacillement + n * vacillement * 2f);
+        lumiere.intensity = intensite * LumiereProgression.Facteur * (1f - vacillement + n * vacillement * 2f);
         lumiere.range = portee * (0.95f + 0.1f * n);
         lumiere.transform.localPosition = positionDepart + new Vector3(
             (Mathf.PerlinNoise(t * 0.7f, 5f) - 0.5f) * 0.02f, (n - 0.5f) * 0.015f, (Mathf.PerlinNoise(t * 0.7f, 9f) - 0.5f) * 0.02f);

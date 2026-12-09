@@ -178,6 +178,7 @@ public static class GreyboxCrypte
 
         // Révélation et sortie
         var revel = root.gameObject.AddComponent<RevelationCrypte>();
+        root.gameObject.AddComponent<LumiereProgression>(); // la lumière suit les progrès de l'enquête
         revel.cartes = cartes;
         revel.emplacements = emplacements;
         revel.illusion = illusion;

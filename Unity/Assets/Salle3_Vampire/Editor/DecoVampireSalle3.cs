@@ -27,6 +27,9 @@ public static class DecoVampireSalle3
             if (p1 != null) { p1.rotation = Quaternion.Euler(0, 5f, 90f); PoserSur(p1, dessus, -1.3f, 0.98f); }
             var p2 = Poser("Pieu", g, new Vector3(-1.38f, dessus + 0.02f, 1.02f), 0f, 0.4f);
             if (p2 != null) { p2.rotation = Quaternion.Euler(0, -12f, 90f); PoserSur(p2, dessus, -1.38f, 1.02f); }
+            // Mission finale : bougie éteinte, lettre anonyme et boîte d'allumettes sur le coffre
+            var lim = Limites(coffre);
+            FinaleSalle3.Poser(g, new Vector3(lim.center.x, dessus, lim.center.z), root.GetComponent<RevelationCrypte>());
         }
 
         // Tresse d'ail accrochée à côté de la porte (protection contre « le vampire »)
@@ -66,19 +69,22 @@ public static class DecoVampireSalle3
         const string Decor = "Assets/Salle3_Vampire/Modeles/Accessoires/Decor/Bougeoir";
         var fbx = AssetDatabase.LoadAssetAtPath<GameObject>($"{Decor}/Bougeoir.fbx");
         if (fbx == null) return;
-        var racine = new GameObject("Bougie du pupitre").transform;
+        var racine = new GameObject("Bougie sur la bibliothèque").transform;
         racine.SetParent(parent, false);
-        var tablette = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        tablette.name = "Tablette";
-        tablette.transform.SetParent(racine, false);
-        // petit tasseau de niveau posé sur le haut du pupitre incliné, à gauche du registre
-        tablette.transform.position = new Vector3(-1.365f, 1.183f, -0.33f);
-        tablette.transform.localScale = new Vector3(0.09f, 0.05f, 0.09f);
-        tablette.GetComponent<Renderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Salle3_Vampire/Materiaux/Greybox/GB_Bois.mat")
-            ?? Couleur("Bois", new Color(0.25f, 0.16f, 0.09f), 0.2f);
+        // posée sur le haut de la bibliothèque, au bout côté pupitre : elle éclaire les livres et la lecture
+        Vector3 pos = new Vector3(-1.45f, 1.9f, -0.62f);
+        Transform meuble = null;
+        foreach (var t in parent.root.GetComponentsInChildren<Transform>(true))
+            if (t.name == "Meuble" && t.parent != null && t.parent.name == "Bibliothèque") { meuble = t; break; }
+        if (meuble != null)
+        {
+            var lim = Limites(meuble);
+            pos = new Vector3(lim.center.x + 0.04f, lim.max.y, lim.max.z - 0.13f);
+        }
+        else Debug.LogWarning("[Salle 3] Bibliothèque introuvable pour la bougie");
         var b = (GameObject)PrefabUtility.InstantiatePrefab(fbx, racine);
         b.name = "Bougeoir";
-        b.transform.position = new Vector3(-1.365f, 1.208f, -0.33f);
+        b.transform.position = pos;
         var mat = AssetDatabase.LoadAssetAtPath<Material>($"{Decor}/Bougeoir.mat");
         foreach (var r in b.GetComponentsInChildren<Renderer>()) { if (mat != null) r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
         var flamme = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -92,9 +98,9 @@ public static class DecoVampireSalle3
         var l = new GameObject("Lumière bougie du pupitre").AddComponent<Light>();
         l.transform.SetParent(b.transform, false);
         l.transform.localPosition = new Vector3(0f, 0.2f, 0f);
-        l.type = LightType.Point; l.color = new Color(1f, 0.62f, 0.3f); l.intensity = 0.35f; l.range = 1.3f; l.shadows = LightShadows.None;
+        l.type = LightType.Point; l.color = new Color(1f, 0.62f, 0.3f); l.intensity = 0.45f; l.range = 1.8f; l.shadows = LightShadows.None;
         var v = b.AddComponent<TorcheFlamme>();
-        v.lumiere = l; v.intensite = 0.35f; v.portee = 1.3f; v.vacillement = 0.2f;
+        v.lumiere = l; v.intensite = 0.45f; v.portee = 1.8f; v.vacillement = 0.2f;
     }
 
     /// <summary>

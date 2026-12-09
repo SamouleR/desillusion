@@ -19,6 +19,7 @@ public class CarnetSalle3 : MonoBehaviour
         Carnet.Decrire("vampire_registre", Salle, "Le registre : trois morts chez les Brown, tous avec la toux et l'amaigrissement.");
         Carnet.Decrire("vampire_froid", Salle, "-8 °C dans la crypte : ce froid conserve les corps.");
         Carnet.Decrire("vampire_bacilles_vus", Salle, "Le mouchoir d'Edwin au microscope : des bacilles de Koch.");
+        Carnet.Decrire("vampire_lettre_anonyme", Salle, "Une lettre anonyme : « Ce n'est pas elle qui prend votre fils. Le même mal est dans nos poitrines. »");
         Carnet.Decrire("vampire_revelation", Salle, "Mercy n'est pas un vampire. C'est la tuberculose, qui passe d'un vivant à l'autre.");
     }
 

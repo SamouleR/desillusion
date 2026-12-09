@@ -49,7 +49,7 @@ public class IllusionCrypte : MonoBehaviour
     void Update()
     {
         if (bougie != null)
-            bougie.intensity = intensiteBougie * (0.8f + 0.25f * Mathf.PerlinNoise(Time.time * 6f, 0f));
+            bougie.intensity = intensiteBougie * LumiereProgression.Facteur * (0.8f + 0.25f * Mathf.PerlinNoise(Time.time * 6f, 0f));
     }
 
     public IEnumerator Dissoudre()

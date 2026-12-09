@@ -33,12 +33,17 @@ public class RevelationCrypte : MonoBehaviour
     public AudioSource sonRefus;
     [Tooltip("Souffle pendant la transition en pixels de la sortie")]
     public AudioClip sonTransition;
+    [Header("Mission finale : allumer la bougie, lire la lettre, l'esprit souffle")]
+    public BoiteAllumettes boite;
+    public BougieFinale bougieFinale;
+    [Tooltip("Souffle de l'esprit qui éteint tout")] public AudioSource sonSouffle;
 
     bool revele, cartesMontrees;
 
     void Awake()
     {
         if (cartes != null) cartes.SetActive(false);
+        if (boite != null) boite.gameObject.SetActive(false);
     }
 
     void OnEnable()
@@ -84,15 +89,46 @@ public class RevelationCrypte : MonoBehaviour
             revele = true;
             foreach (var e in emplacements) e.Valider();
             if (sonValidation != null) sonValidation.Play();
-            StartCoroutine(Reveler());
+            if (LumiereProgression.Instance != null) LumiereProgression.Instance.Avancer(true);
+            StartCoroutine(MissionFinale());
         }
         else
         {
             if (sonRefus != null) sonRefus.Play();
+            if (LumiereProgression.Instance != null) LumiereProgression.Instance.Erreur();
             TexteDevantJoueur.Afficher("Ce n'est pas la bonne explication.\nRelis ton carnet et réessaie.", 4f);
             foreach (var e in emplacements) e.Refuser(1.2f);
             Debug.Log("[Salle 3] Mauvaise combinaison de cartes : elles reviennent à leur place.");
         }
+    }
+
+    /// <summary>
+    /// Une boîte d'allumettes apparaît : le joueur allume la bougie du coffre pour lire une lettre anonyme.
+    /// Une fois lue, l'esprit apparaît près du cercueil et souffle : tout s'éteint, puis la phrase finale.
+    /// </summary>
+    IEnumerator MissionFinale()
+    {
+        if (boite != null && bougieFinale != null)
+        {
+            yield return new WaitForSeconds(2.5f);
+            boite.gameObject.SetActive(true);
+            Carnet.Objectif = "Allumer la bougie posée sur le coffre et lire la dernière lettre.";
+            TexteDevantJoueur.Afficher("Une boîte d'allumettes est apparue sur le coffre.\nAllume la bougie : une dernière lettre attend.", 7f);
+            Debug.Log("[Salle 3] Mission finale : boîte d'allumettes posée sur le coffre.");
+            while (!bougieFinale.Lue) yield return null;
+            yield return new WaitForSeconds(0.8f);
+
+            // l'esprit apparaît près du cercueil, puis souffle
+            if (illusion != null) StartCoroutine(illusion.Dissoudre());
+            yield return new WaitForSeconds(1.5f);
+            if (sonSouffle != null) sonSouffle.Play();
+            bougieFinale.Eteindre();
+            boite.Eteindre();
+            if (LumiereProgression.Instance != null) LumiereProgression.Instance.Souffler();
+            Debug.Log("[Salle 3] L'esprit souffle : tout s'éteint.");
+            yield return new WaitForSeconds(1.6f);
+        }
+        yield return Reveler();
     }
 
     IEnumerator Reveler()

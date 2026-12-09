@@ -20,7 +20,7 @@ public class CarnetVisuel : MonoBehaviour
 {
     public static CarnetVisuel Instance { get; private set; }
 
-    const float LargeurPage = 0.105f, HauteurPage = 0.145f, DureeOuverture = 0.8f, DelaiAppui = 0.35f;
+    const float LargeurPage = 0.092f, HauteurPage = 0.135f, DureeOuverture = 0.8f, DelaiAppui = 0.35f;
     // Position dans la vue : en bas à droite, assez près pour être lu, sans cacher le centre
     static readonly Vector3 PositionVue = new Vector3(0.13f, -0.115f, 0.36f);
     Transform livre, couverture, cam;
@@ -207,6 +207,7 @@ public class CarnetVisuel : MonoBehaviour
 
         livre = new GameObject("Livre").transform;
         livre.SetParent(transform, false);
+        if (ConstruireModele(tex)) { ConstruireRappel(); return; }
         // Le dos du carnet est en x = 0 ; la partie droite (4e de couverture + pages) reste fixe
         Bloc("Quatrième de couverture", new Vector3(LargeurPage / 2f, 0, 0.004f), new Vector3(LargeurPage + 0.006f, HauteurPage + 0.008f, 0.003f), cuir);
         Bloc("Tranche des pages", new Vector3(LargeurPage / 2f, 0, 0.0012f), new Vector3(LargeurPage - 0.002f, HauteurPage - 0.002f, 0.0024f), tranche);
@@ -227,7 +228,61 @@ public class CarnetVisuel : MonoBehaviour
         gauche.localRotation = Quaternion.Euler(0, 180f, 0);
         pageGauche = Page("Page gauche", gauche, Vector3.zero, tex);
         livre.gameObject.SetActive(false);
+        ConstruireRappel();
+    }
 
+    /// <summary>
+    /// Vrai modèle de carnet en cuir (« Leather journal », JF.Harlow_220, CC BY, voir Resources/Carnet/Modele/CREDITS.txt),
+    /// découpé en couverture qui pivote / dos / bloc de pages. Repère : dos en x = 0, tranche vers +x, joueur côté -z.
+    /// </summary>
+    bool ConstruireModele(Texture2D papier)
+    {
+        var mCouv = MeshModele("Couverture"); var mDos = MeshModele("Dos"); var mPages = MeshModele("Pages");
+        if (mCouv == null || mDos == null || mPages == null) return false;
+        var cuir = Texture("Cuir"); var feuilles = Texture("Papier");
+        var matCuir = Opaque(new Color(0.9f, 0.85f, 0.8f), cuir);
+        var matPages = Opaque(new Color(0.95f, 0.92f, 0.85f), feuilles);
+        Partie("Dos et 4e de couverture", livre, mDos, matCuir);
+        Partie("Bloc de pages", livre, mPages, matPages);
+        couverture = new GameObject("Couverture (charnière)").transform;
+        couverture.SetParent(livre, false);
+        Partie("Couverture", couverture, mCouv, matCuir);
+        var mBouton = MeshModele("Bouton");
+        if (mBouton != null) Partie("Bouton du fermoir", couverture, mBouton, Opaque(Color.white, Texture("Bouton")));
+
+        // Page de droite : posée sur le bloc de pages, face au joueur
+        pageDroite = Page("Page droite", livre, new Vector3(0.046f, 0, 0.0040f), papier);
+        // Page de gauche : collée à l'intérieur de la couverture, visible une fois la couverture rabattue
+        var gauche = new GameObject("Support page gauche").transform;
+        gauche.SetParent(couverture, false);
+        gauche.localPosition = new Vector3(0.047f, 0, 0.0080f);
+        gauche.localRotation = Quaternion.Euler(0, 180f, 0);
+        pageGauche = Page("Page gauche", gauche, Vector3.zero, papier);
+        livre.gameObject.SetActive(false);
+        return true;
+    }
+
+    static Mesh MeshModele(string nom)
+    {
+        var go = Resources.Load<GameObject>("Carnet/Modele/" + nom);
+        var mf = go != null ? go.GetComponentInChildren<MeshFilter>() : null;
+        return mf != null ? mf.sharedMesh : null;
+    }
+
+    static Texture2D Texture(string nom) => Resources.Load<Texture2D>("Carnet/Modele/" + nom);
+
+    static void Partie(string nom, Transform parent, Mesh mesh, Material mat)
+    {
+        var go = new GameObject(nom);
+        go.transform.SetParent(parent, false);
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var r = go.AddComponent<MeshRenderer>();
+        r.sharedMaterial = mat;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+    }
+
+    void ConstruireRappel()
+    {
         var r = new GameObject("Rappel du carnet");
         r.transform.SetParent(transform, false);
         rappel = r.AddComponent<TextMeshPro>();
@@ -273,7 +328,7 @@ public class CarnetVisuel : MonoBehaviour
         var tmp = t.AddComponent<TextMeshPro>();
         var police = Resources.Load<TMP_FontAsset>("Polices/IMFellEnglish SDF");
         if (police != null) tmp.font = police;
-        tmp.fontSize = 0.07f;
+        tmp.fontSize = 0.062f;
         tmp.color = new Color(0.18f, 0.1f, 0.05f);
         tmp.alignment = TextAlignmentOptions.TopLeft;
         tmp.textWrappingMode = TextWrappingModes.Normal;
@@ -285,6 +340,13 @@ public class CarnetVisuel : MonoBehaviour
 
     // Matériau opaque non éclairé qui écrit la profondeur : sans ça, les faces du carnet
     // se dessinaient dans le désordre pendant l'ouverture (couverture visible à travers les pages)
+    static Material Opaque(Color c, Texture2D tex)
+    {
+        var mat = Opaque(c);
+        if (tex != null) { mat.mainTexture = tex; if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", tex); }
+        return mat;
+    }
+
     static Material Opaque(Color c)
     {
         var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Sprites/Default");
