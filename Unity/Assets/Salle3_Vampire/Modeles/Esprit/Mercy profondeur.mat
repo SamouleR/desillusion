@@ -30,10 +30,13 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _CoupeLargeur: 1000
+    - _CoupeY: -1000
     - _Dissolution: 0
     - _EcrireProfondeur: 1
     - _MasqueCouleur: 0
     - _Opacite: 0
-    m_Colors: []
+    m_Colors:
+    - _CoupeCercueil: {r: 0, g: 0, b: 1, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

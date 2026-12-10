@@ -10,6 +10,8 @@ public class ThermometreLecture : MonoBehaviour
     [Tooltip("Distance tête - thermomètre (m) pour pouvoir lire l'échelle")] public float distanceLecture = 1.1f;
     [Tooltip("Angle max (degrés) entre le regard et le thermomètre")] public float angleLecture = 30f;
     public float tempsLecture = 0.8f;
+    [Tooltip("Bruitage de givre (et voix off si présente) quand le joueur lit -8 °C : pas de texte")] public AudioSource sonLecture;
+    public AudioSource voixOff;
 
     float temps;
     bool lu;
@@ -25,7 +27,8 @@ public class ThermometreLecture : MonoBehaviour
         if (temps < tempsLecture) return;
         lu = true;
         Carnet.Ajouter(idCarnet);
-        TexteDevantJoueur.Afficher("Le thermomètre indique -8 °C.\nIl gèle dans cette crypte.", 4f);
+        if (sonLecture != null) sonLecture.Play();
+        if (voixOff != null && voixOff.clip != null) voixOff.PlayDelayed(0.4f);
         Debug.Log("[Salle 3] Thermomètre lu : -8 °C.");
     }
 }

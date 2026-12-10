@@ -1,76 +1,96 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
 
 /// <summary>
-/// Boîte d'allumettes de la fin (salle 3). On la prend, gâchette = on craque une allumette.
-/// La flamme tient quelques secondes ; approchée de la mèche de la bougie finale, elle l'allume.
-/// Dans l'éditeur : F10 = craquer une allumette et allumer la bougie directement.
+/// Boîte d'allumettes de la fin (salle 3), à deux mains :
+/// une main tient la boîte, l'autre attrape le tiroir : une allumette vient dans cette main.
+/// On frotte la tête de l'allumette sur le grattoir (le côté brun de la boîte) pour l'enflammer.
+/// Si la boîte tombe au sol ou sous le sol, elle revient sur le coffre.
+/// Dans l'éditeur : F10 = une allumette déjà enflammée qui allume la bougie (test sans casque).
 /// </summary>
 [RequireComponent(typeof(XRGrabInteractable))]
 public class BoiteAllumettes : MonoBehaviour
 {
-    public GameObject allumette;
-    public GameObject flamme;
-    public Light lumiere;
-    public AudioSource sonCraquement;
+    [Tooltip("Tiroir : on l'attrape avec l'autre main pour tirer une allumette")] public XRSimpleInteractable tiroir;
+    [Tooltip("Côtés grattoirs (colliders en trigger)")] public Collider[] grattoirs;
+    [Tooltip("Allumette modèle (désactivée), copiée à chaque tirage")] public Allumette modele;
     public BougieFinale bougie;
-    public float dureeFlamme = 20f;
-    public float distanceMeche = 0.09f;
+    public AudioSource sonTirer;
 
-    public bool Allumee { get; private set; }
-    float fin, intensite;
-    bool aideMontree;
     XRGrabInteractable prise;
+    Allumette courante;
+    Pose depart;
+    bool aideMontree;
 
     void Awake()
     {
         prise = GetComponent<XRGrabInteractable>();
-        if (lumiere != null) intensite = lumiere.intensity;
-        if (allumette != null) allumette.SetActive(false);
-        Eteindre();
+        depart = new Pose(transform.position, transform.rotation);
     }
 
     void OnEnable()
     {
-        prise.activated.AddListener(SurGachette);
         prise.selectEntered.AddListener(SurPrise);
+        if (tiroir != null) tiroir.selectEntered.AddListener(SurTiroir);
     }
 
     void OnDisable()
     {
-        prise.activated.RemoveListener(SurGachette);
         prise.selectEntered.RemoveListener(SurPrise);
+        if (tiroir != null) tiroir.selectEntered.RemoveListener(SurTiroir);
     }
-
-    void SurGachette(ActivateEventArgs _) => Craquer();
 
     void SurPrise(SelectEnterEventArgs _)
     {
         if (aideMontree) return;
         aideMontree = true;
-        TexteDevantJoueur.Afficher("Gâchette : craquer une allumette.\nApproche la flamme de la mèche.", 5f);
+        TexteDevantJoueur.Afficher("Avec l'autre main, attrape le tiroir\npour prendre une allumette,\npuis frotte-la sur le côté brun.", 6f);
     }
 
-    public void Craquer()
+    void SurTiroir(SelectEnterEventArgs args) => StartCoroutine(Tirer(args.interactorObject));
+
+    IEnumerator Tirer(IXRSelectInteractor main)
     {
-        if (Allumee) return;
-        if (allumette != null) allumette.SetActive(true);
-        if (flamme != null) flamme.SetActive(true);
-        if (lumiere != null) lumiere.enabled = true;
-        Allumee = true;
-        fin = Time.time + dureeFlamme;
-        if (sonCraquement != null) sonCraquement.Play();
+        yield return null; // on laisse XRI finir la sélection du tiroir avant de la remplacer
+        var gestion = tiroir.interactionManager;
+        if (gestion == null) yield break;
+        if (tiroir.isSelected) gestion.SelectExit(main, (IXRSelectInteractable)tiroir);
+        if (!prise.isSelected || (courante != null && courante.gameObject != null)) yield break; // il faut tenir la boîte dans l'autre main
+        var a = NouvelleAllumette(main.GetAttachTransform(tiroir).position);
+        if (sonTirer != null) sonTirer.Play();
+        gestion.SelectEnter(main, a.GetComponent<XRGrabInteractable>());
     }
 
+    Allumette NouvelleAllumette(Vector3 position)
+    {
+        var go = Instantiate(modele.gameObject, position, transform.rotation, transform.parent);
+        go.name = "Allumette";
+        go.SetActive(true);
+        courante = go.GetComponent<Allumette>();
+        courante.grattoirs = grattoirs;
+        courante.bougie = bougie;
+        courante.boite = this;
+        return courante;
+    }
+
+    /// <summary>Pour les tests sans casque : une allumette déjà enflammée.</summary>
+    public Allumette AllumetteDeTest()
+    {
+        var a = NouvelleAllumette(transform.position + Vector3.up * 0.05f);
+        a.Enflammer();
+        return a;
+    }
+
+    /// <summary>L'esprit souffle : l'allumette en cours s'éteint aussi.</summary>
     public void Eteindre()
     {
-        Allumee = false;
-        if (flamme != null) flamme.SetActive(false);
-        if (lumiere != null) lumiere.enabled = false;
+        if (courante != null) courante.Eteindre();
     }
 
     void Update()
@@ -78,20 +98,18 @@ public class BoiteAllumettes : MonoBehaviour
 #if UNITY_EDITOR && ENABLE_INPUT_SYSTEM
         if (Keyboard.current != null && Keyboard.current.f10Key.wasPressedThisFrame)
         {
-            Craquer();
+            var a = NouvelleAllumette(transform.position + Vector3.up * 0.05f);
+            a.Enflammer();
             if (bougie != null) bougie.Allumer();
         }
 #endif
-        if (!Allumee) return;
-        if (Time.time > fin)
+        // tombée sous le sol, ou lâchée par terre : elle revient sur le coffre
+        if (transform.position.y < 0.02f && !prise.isSelected)
         {
-            Eteindre();
-            if (allumette != null) allumette.SetActive(false); // allumette consumée : on peut en craquer une autre
-            return;
+            var rb = GetComponent<Rigidbody>();
+            if (rb != null) { if (!rb.isKinematic) rb.linearVelocity = Vector3.zero; rb.isKinematic = true; }
+            if (rb != null) { rb.position = depart.position; rb.rotation = depart.rotation; }
+            transform.SetPositionAndRotation(depart.position, depart.rotation);
         }
-        if (lumiere != null) lumiere.intensity = intensite * (0.75f + 0.5f * Mathf.PerlinNoise(Time.time * 11f, 2f));
-        if (bougie != null && !bougie.Allumee && flamme != null && bougie.meche != null
-            && Vector3.Distance(flamme.transform.position, bougie.meche.position) < distanceMeche)
-            bougie.Allumer();
     }
 }

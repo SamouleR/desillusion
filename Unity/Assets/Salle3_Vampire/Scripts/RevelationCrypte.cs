@@ -37,6 +37,8 @@ public class RevelationCrypte : MonoBehaviour
     public BoiteAllumettes boite;
     public BougieFinale bougieFinale;
     [Tooltip("Souffle de l'esprit qui éteint tout")] public AudioSource sonSouffle;
+    [Tooltip("Voix de l'esprit (Mercy) avant de souffler, facultative : Sons/Voix/05_Esprit")] public AudioSource voixEsprit;
+    [Tooltip("Phrase de l'esprit, affichée si sa voix n'est pas encore là")] public string phraseEsprit = "« Ce n'était pas moi...\nc'est en vous. »";
 
     bool revele, cartesMontrees;
 
@@ -60,7 +62,6 @@ public class RevelationCrypte : MonoBehaviour
 
     void SurCarnet(string id)
     {
-        if (System.Array.IndexOf(indicesRequis, id) >= 0 && sonValidation != null) sonValidation.Play();
         if (cartesMontrees || cartes == null) return;
         bool complet = true;
         foreach (var r in indicesRequis) if (!Carnet.Contient(r)) complet = false;
@@ -88,8 +89,8 @@ public class RevelationCrypte : MonoBehaviour
         {
             revele = true;
             foreach (var e in emplacements) e.Valider();
-            if (sonValidation != null) sonValidation.Play();
-            if (LumiereProgression.Instance != null) LumiereProgression.Instance.Avancer(true);
+            if (LumiereProgression.Instance != null) LumiereProgression.Instance.Enigme();
+            else if (sonValidation != null) sonValidation.Play();
             StartCoroutine(MissionFinale());
         }
         else
@@ -110,23 +111,36 @@ public class RevelationCrypte : MonoBehaviour
     {
         if (boite != null && bougieFinale != null)
         {
+            // après le vacillement de la validation, toutes les flammes s'éteignent d'un coup
+            yield return new WaitForSeconds(2.2f);
+            if (LumiereProgression.Instance != null) LumiereProgression.Instance.Nuit();
             yield return new WaitForSeconds(2.5f);
             boite.gameObject.SetActive(true);
-            Carnet.Objectif = "Allumer la bougie posée sur le coffre et lire la dernière lettre.";
-            TexteDevantJoueur.Afficher("Une boîte d'allumettes est apparue sur le coffre.\nAllume la bougie : une dernière lettre attend.", 7f);
+            Carnet.Objectif = "Allumer la bougie du coffre avec une allumette et lire la dernière lettre.";
+            TexteDevantJoueur.Afficher("Toutes les flammes se sont éteintes, sauf ta torche...\nSur le coffre : une bougie, une lettre, des allumettes.\nUne main pour la boîte, l'autre pour l'allumette.", 8f);
             Debug.Log("[Salle 3] Mission finale : boîte d'allumettes posée sur le coffre.");
-            while (!bougieFinale.Lue) yield return null;
-            yield return new WaitForSeconds(0.8f);
+            // la bougie allumée, l'encre de la lettre apparaît ; 2 à 3 s plus tard, la morte se réveille
+            while (!bougieFinale.Allumee) yield return null;
+            yield return new WaitForSeconds(2.5f);
 
-            // l'esprit apparaît près du cercueil, puis souffle
-            if (illusion != null) StartCoroutine(illusion.Dissoudre());
-            yield return new WaitForSeconds(1.5f);
-            if (sonSouffle != null) sonSouffle.Play();
-            bougieFinale.Eteindre();
-            boite.Eteindre();
-            if (LumiereProgression.Instance != null) LumiereProgression.Instance.Souffler();
-            Debug.Log("[Salle 3] L'esprit souffle : tout s'éteint.");
-            yield return new WaitForSeconds(1.6f);
+            // l'esprit sort de sous le drap, nous regarde, parle, souffle la dernière bougie puis part comme le vent
+            System.Action souffler = () =>
+            {
+                if (sonSouffle != null) sonSouffle.Play();
+                bougieFinale.Eteindre();
+                boite.Eteindre();
+                if (LumiereProgression.Instance != null) LumiereProgression.Instance.Souffler();
+                Debug.Log("[Salle 3] L'esprit souffle : tout s'éteint.");
+            };
+            System.Action parler = () =>
+            {
+                // voix off seulement, pas de texte (à générer : Sons/Voix/05_Esprit)
+                if (voixEsprit != null && voixEsprit.clip != null) voixEsprit.Play();
+            };
+            var drap = corps != null ? corps.bounds : new Bounds(new Vector3(0f, 0.55f, 1f), new Vector3(0.5f, 0.2f, 1.7f));
+            float dureeVoix = voixEsprit != null && voixEsprit.clip != null ? voixEsprit.clip.length : 2.5f;
+            if (illusion != null) yield return illusion.SortirDuDrap(drap, parler, dureeVoix, souffler);
+            else souffler();
         }
         yield return Reveler();
     }
@@ -135,46 +149,22 @@ public class RevelationCrypte : MonoBehaviour
     {
         Debug.Log("[Salle 3] Révélation : ce n'est pas un vampire, c'est la tuberculose.");
         Carnet.Ajouter("vampire_revelation");
-
-        if (illusion != null) yield return illusion.Dissoudre();
-
-        // le corps devient une planche anatomique (greybox : changement de couleur)
-        if (corps != null)
-        {
-            var bloc = new MaterialPropertyBlock();
-            corps.GetPropertyBlock(bloc);
-            bloc.SetColor("_BaseColor", couleurPlanche);
-            bloc.SetColor("_Color", couleurPlanche);
-            corps.SetPropertyBlock(bloc);
-        }
-
-        bool avecVoix = voixPere != null && voixPere.clip != null;
-        if (positionPhrase != null)
-        {
-            var parchemin = Parchemin.Creer(null, positionPhrase.position, phraseFinale, 0.9f, 0.7f);
-            parchemin.lettresParSeconde = 18f; // lentement : c'est la phrase finale
-            parchemin.FaireFaceAuJoueur();
-            parchemin.Montrer(animer: !avecVoix);
-        }
-
-        float tempsRestant = attenteAvantSortie;
-        if (avecVoix)
-        {
-            voixPere.Play();
-            float duree = voixPere.clip.length + 0.25f;
-            yield return new WaitForSeconds(duree);
-            tempsRestant = Mathf.Max(0.35f, tempsRestant - duree);
-        }
-
+        // Salle.Terminer() ouvre le portail : si le joueur est déjà dans le cercle, la salle suivante se charge
+        // tout de suite. On ne l'appelle donc qu'après la disparition en pixels.
         var salle = FindFirstObjectByType<Salle>();
+
+        // 2 à 3 secondes où il ne se passe rien...
+        yield return new WaitForSeconds(2.5f);
+        // ... puis tout disparaît peu à peu en tout petits pixels : l'esprit, la crypte, la vue. Pas de texte.
+        const float duree = 8f;
+        if (illusion != null) StartCoroutine(illusion.DisparaitreEnPixels(duree));
+        // la crypte entière (décor + objets des énigmes) se défait en petits pixels dans le monde
+        var fin = FinPixels.Lancer(duree);
+        if (sonTransition != null) AudioSource.PlayClipAtPoint(sonTransition, Camera.main != null ? Camera.main.transform.position : transform.position, 0.8f);
+        while (fin.Progression < 1f) yield return null;
+        yield return new WaitForSeconds(0.8f);
         if (salle != null) salle.Terminer();
-
-        yield return new WaitForSeconds(tempsRestant);
-
-        // sortie : particules bleues autour du joueur, puis la vue se défait en pixels, puis salle 4
-        if (Camera.main != null) CreerParticules(Camera.main.transform.position);
-        yield return new WaitForSeconds(1.2f);
-        if (Camera.main != null) yield return TransitionPixels.Fondu(Camera.main, 2.6f, true, sonTransition);
+        yield return null;
         if (!string.IsNullOrEmpty(sceneSuivante)) SceneManager.LoadScene(sceneSuivante);
     }
 

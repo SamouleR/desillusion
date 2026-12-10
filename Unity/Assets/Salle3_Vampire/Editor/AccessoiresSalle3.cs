@@ -30,6 +30,8 @@ public static class AccessoiresSalle3
         if (nor != null) { m.SetTexture("_BumpMap", nor); m.SetTextureScale("_BumpMap", new Vector2(0.25f, 0.25f)); m.EnableKeyword("_NORMALMAP"); }
         m.SetFloat("_Smoothness", 0.1f);
         m.SetFloat("_Cull", 0f);
+        m.DisableKeyword("_EMISSION");
+        m.SetColor("_EmissionColor", Color.black);
         Tissu.Appliquer(m, 6f, 1f); // trame de coton visible quand on le prend en main
         EditorUtility.SetDirty(m);
         go.GetComponent<Renderer>().sharedMaterial = m;

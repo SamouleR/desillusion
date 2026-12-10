@@ -24,15 +24,18 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 2983661de2f4d28479fb966aeb436398, type: 3}
+        m_Texture: {fileID: 2800000, guid: 9355b0f0964d8a744820ff8434e779b8, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _CoupeLargeur: 1000
+    - _CoupeY: -1000
     - _Dissolution: 0
     - _EcrireProfondeur: 0
     - _MasqueCouleur: 15
     - _Opacite: 0
-    m_Colors: []
+    m_Colors:
+    - _CoupeCercueil: {r: 0, g: 0, b: 1, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

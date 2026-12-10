@@ -13,6 +13,7 @@ public class BougieFinale : MonoBehaviour
     public TextMeshPro texteLettre;
     public Transform lettre;
     public AudioSource sonAllumage;
+    [Tooltip("Crépitement de la bougie allumée (en boucle)")] public AudioSource sonFeu;
     [Tooltip("Secondes à regarder la lettre pour la lire")] public float tempsLecture = 4f;
     [Tooltip("Au pire, la lettre est considérée lue après ce délai")] public float delaiMax = 15f;
 
@@ -36,6 +37,7 @@ public class BougieFinale : MonoBehaviour
         if (flamme != null) flamme.SetActive(true);
         if (lumiere != null) lumiere.enabled = true;
         if (sonAllumage != null) sonAllumage.Play();
+        if (sonFeu != null) sonFeu.Play();
         Carnet.Ajouter("vampire_bougie_finale");
         Debug.Log("[Salle 3] Bougie finale allumée : la lettre anonyme devient lisible.");
     }
@@ -45,6 +47,7 @@ public class BougieFinale : MonoBehaviour
         Allumee = false;
         if (flamme != null) flamme.SetActive(false);
         if (lumiere != null) lumiere.enabled = false;
+        if (sonFeu != null) sonFeu.Stop();
     }
 
     void Update()

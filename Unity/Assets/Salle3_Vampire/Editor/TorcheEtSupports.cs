@@ -26,7 +26,6 @@ public static class TorcheEtSupports
         new Emplacement { nom = "Support de départ, près du cercueil (support réel imprimé)", pos = new Vector3(-1.0f, 1.3f, 1.58f), versLaPiece = Vector3.back },
         new Emplacement { nom = "Support de l'entrée", pos = new Vector3(1.58f, 1.25f, -0.9f), versLaPiece = Vector3.left },
         new Emplacement { nom = "Support du labo", pos = new Vector3(1.58f, 1.45f, 0.65f), versLaPiece = Vector3.left },
-        new Emplacement { nom = "Support du pupitre", pos = new Vector3(-1.58f, 1.5f, -0.45f), versLaPiece = Vector3.right },
     };
 
     public static GameObject Creer(Transform root)
@@ -114,6 +113,7 @@ public static class TorcheEtSupports
         var l = lumGo.AddComponent<Light>();
         l.type = LightType.Point; l.color = new Color(1f, 0.56f, 0.22f);
         l.intensity = 0.75f; l.range = 2.3f; l.shadows = LightShadows.None; // ombres des lumières secondaires désactivées sur Quest
+        torche.AddComponent<BougieGardee>(); // la torche du joueur ne s'éteint jamais, même dans le noir de la fin
         var flamme = torche.AddComponent<TorcheFlamme>();
         flamme.lumiere = l; flamme.intensite = 0.75f; flamme.portee = 2.3f;
 

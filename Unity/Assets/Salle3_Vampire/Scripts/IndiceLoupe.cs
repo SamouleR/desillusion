@@ -28,6 +28,21 @@ public class IndiceLoupe : MonoBehaviour
     float temps;
     Parchemin texte;
 
+    void OnEnable() => Carnet.EntreeAjoutee += TexteInutile;
+    void OnDisable() => Carnet.EntreeAjoutee -= TexteInutile;
+
+    // le corps est examiné : les petits textes des signes ne servent plus, ils partent en pixels
+    void TexteInutile(string id)
+    {
+        if (id == "vampire_corps_examine" && texte != null) StartCoroutine(CacherTexte());
+    }
+
+    System.Collections.IEnumerator CacherTexte()
+    {
+        yield return new WaitForSeconds(4f);
+        if (texte != null) DisparitionPixels.Disparaitre(texte.gameObject);
+    }
+
     void Start()
     {
         texte = Parchemin.Creer(transform, new Vector3(0, 0.22f, 0), phrase, 0.4f, 0.36f);
@@ -54,13 +69,34 @@ public class IndiceLoupe : MonoBehaviour
         Trouve = true;
         Carnet.Ajouter(idCarnet);
         loupe.Confirmer();
-        if (sonTrouve != null) AudioSource.PlayClipAtPoint(sonTrouve, transform.position, 0.6f);
+        Carillon();
         StartCoroutine(Pulsation());
         if (texte != null) texte.Montrer();
         if (detail != null)
             foreach (var t in detail.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 0;
         Debug.Log($"[Salle 3] Signe trouvé : {phrase}");
         SigneTrouve?.Invoke(this);
+    }
+
+    static int signesTrouves;
+
+    /// <summary>
+    /// Petit carillon de validation, plus aigu à chaque signe trouvé (du grave vers l'aigu).
+    /// Le dernier signe n'en a pas : c'est la cloche de l'énigme réussie qui sonne à sa place.
+    /// </summary>
+    void Carillon()
+    {
+        signesTrouves++;
+        int total = 0, trouves = 0;
+        foreach (var i in FindObjectsByType<IndiceLoupe>(FindObjectsSortMode.None)) { total++; if (i.Trouve) trouves++; }
+        if (sonTrouve == null || trouves >= total) return;
+        var go = new GameObject("Son : signe trouvé");
+        go.transform.position = transform.position;
+        var a = go.AddComponent<AudioSource>();
+        a.clip = sonTrouve; a.volume = 0.6f; a.spatialBlend = 0.6f;
+        a.pitch = 0.75f + 0.25f * (trouves - 1);
+        a.Play();
+        Destroy(go, sonTrouve.length / a.pitch + 0.2f);
     }
 
     /// <summary>Le signe devient visible à l'œil nu avec une courte pulsation de lumière chaude.</summary>

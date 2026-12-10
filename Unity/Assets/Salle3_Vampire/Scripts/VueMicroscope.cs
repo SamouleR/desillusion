@@ -72,7 +72,7 @@ public class VueMicroscope : MonoBehaviour
         if (vue != null) vue.SetActive(ObservationEnCours);
         if (ObservationEnCours && !regardaitAvant && sonRegard != null && !sonRegard.isPlaying) sonRegard.Play();
         regardaitAvant = ObservationEnCours;
-        if (texte != null) texte.gameObject.SetActive(ObservationEnCours && BacillesVus);
+
         if (!ObservationEnCours || vue == null) { tempsNet = 0; return; }
 
         float ecart = Mathf.Abs(molette.Valeur - reglageNet);
@@ -89,24 +89,9 @@ public class VueMicroscope : MonoBehaviour
         }
         else tempsNet = 0;
 
-        if (BacillesVus) PlacerNote(cam, versVue);
+
     }
 
-    void PlacerNote(Camera cam, Vector3 versVue)
-    {
-        if (texte == null)
-        {
-            texte = Parchemin.Creer(transform, Vector3.zero, "", 0.105f, 0.091f);
-            texte.marge = 0.006f;
-            texte.Ecrire("De fins bacilles rouges.\nComme ceux de Koch.", false);
-        }
-
-        // La note se place sous le cercle, orientée comme le regard et légèrement en avant.
-        var position = cam.transform.position + versVue * 0.92f
-                       - cam.transform.up * (vue.transform.localScale.x * 0.44f + 0.035f);
-        texte.transform.SetPositionAndRotation(position, cam.transform.rotation);
-        texte.gameObject.SetActive(true);
-    }
 
     void OnDisable()
     {
@@ -138,8 +123,9 @@ public class VueMicroscope : MonoBehaviour
     void Decouvrir()
     {
         BacillesVus = true;
-        Carnet.Ajouter("vampire_bacilles_vus");
-        Debug.Log("[Salle 3] Bacilles observés au microscope.");
+        // l'image est nette : pas de texte, le joueur va comparer avec le carnet de Koch posé sur la table
+        Carnet.Ajouter("vampire_microscope_net");
+        Debug.Log("[Salle 3] Image nette au microscope : reste à la comparer au carnet de Koch.");
     }
 
     void CreerVue()

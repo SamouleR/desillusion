@@ -9,11 +9,13 @@ using UnityEngine;
 /// </summary>
 public static class TransitionPixels
 {
-    const int Colonnes = 28, Lignes = 18;
     const float Distance = 0.15f;
 
-    public static IEnumerator Fondu(Camera cam, float duree, bool versNoir, AudioClip son = null)
+    /// <param name="colonnes">Nombre de pixels en largeur : 28 = gros pixels, 96 = tout petits pixels</param>
+    public static IEnumerator Fondu(Camera cam, float duree, bool versNoir, AudioClip son = null, int colonnes = 28)
     {
+        int Colonnes = Mathf.Clamp(colonnes, 8, 128);
+        int Lignes = Mathf.Max(6, Mathf.RoundToInt(Colonnes * 0.62f));
         var go = new GameObject("Transition en pixels");
         go.transform.SetParent(cam.transform, false);
         go.transform.localPosition = new Vector3(0, 0, Distance);

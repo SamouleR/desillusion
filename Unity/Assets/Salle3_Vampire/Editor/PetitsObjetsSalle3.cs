@@ -25,9 +25,9 @@ public static class PetitsObjetsSalle3
     public static Transform Appliquer(Transform labo, Transform cercueil)
     {
         Poser("Crane", "Crâne", cercueil, new Vector3(0.73f, 0f, 0.51f), 202f);
-        Poser("Encrier", "Encrier et plume", labo, new Vector3(1.43f, 0.825f, 0.075f), -104f);
+        Poser("Encrier", "Encrier et plume", labo, new Vector3(1.45f, 0.825f, 0.13f), -104f);
 
-        var flacon = Poser("Flacon", "Flacon de colorant", labo, new Vector3(1.40f, 0.825f, -0.30f), -86f);
+        var flacon = Poser("Flacon", "Flacon de colorant", labo, new Vector3(1.24f, 0.825f, -0.40f), -86f);
         var verre = Materiau("Flacon", "Verre ambré", new Color(0.25f, 0.092f, 0.027f), 0.79f);
         var liege = Materiau("Flacon", "Liège", new Color(0.30f, 0.19f, 0.11f), 0.06f);
         flacon.Find("Verre").GetComponent<Renderer>().sharedMaterial = verre;

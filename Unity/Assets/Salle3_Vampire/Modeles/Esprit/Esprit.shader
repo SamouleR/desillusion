@@ -5,6 +5,9 @@ Shader "Désillusion/Salle 3/Esprit"
         _BaseMap("Tissu et visage", 2D) = "white" {}
         _Opacite("Opacité", Range(0, 1)) = 0
         _Dissolution("Dissolution", Range(0, 1)) = 0
+        _CoupeY("Coupe sous cette hauteur (monde)", Float) = -1000
+        _CoupeCercueil("Cercueil : centre xz, axe latéral xz", Vector) = (0, 0, 1, 0)
+        _CoupeLargeur("Demi-largeur du cercueil (monde)", Float) = 1000
         [HideInInspector] _EcrireProfondeur("Écriture profondeur", Float) = 0
         [HideInInspector] _MasqueCouleur("Masque couleur", Float) = 15
     }
@@ -36,6 +39,9 @@ Shader "Désillusion/Salle 3/Esprit"
                 float4 _BaseMap_ST;
                 float _Opacite;
                 float _Dissolution;
+                float _CoupeY;
+                float4 _CoupeCercueil;
+                float _CoupeLargeur;
             CBUFFER_END
 
             struct Entree
@@ -43,6 +49,8 @@ Shader "Désillusion/Salle 3/Esprit"
                 float3 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
+                float2 repos1 : TEXCOORD1; // MercyRig : position au repos (x, hauteur)
+                float2 repos2 : TEXCOORD2; // MercyRig : (profondeur, 1)
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -65,7 +73,8 @@ Shader "Désillusion/Salle 3/Esprit"
                 VertexPositionInputs position = GetVertexPositionInputs(entree.positionOS);
                 sortie.positionCS = position.positionCS;
                 sortie.positionWS = position.positionWS;
-                sortie.positionOS = entree.positionOS;
+                // modèle skinné : on garde la position de repos pour que le fondu monte des pieds à la tête
+                sortie.positionOS = entree.repos2.y > 0.5 ? float3(entree.repos1.x, entree.repos1.y, entree.repos2.x) : entree.positionOS;
                 sortie.normalWS = TransformObjectToWorldNormal(entree.normalOS);
                 sortie.uv = TRANSFORM_TEX(entree.uv, _BaseMap);
                 sortie.brume = ComputeFogFactor(position.positionCS.z);
@@ -92,6 +101,9 @@ Shader "Désillusion/Salle 3/Esprit"
             half4 Frag(Sortie fragment) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(fragment);
+                clip(fragment.positionWS.y - _CoupeY); // ce qui est sous le drap ne se voit pas
+                // rien ne dépasse sur les côtés du cercueil
+                clip(_CoupeLargeur - abs(dot(fragment.positionWS.xz - _CoupeCercueil.xy, _CoupeCercueil.zw)));
                 float3 p = fragment.positionOS;
                 float hauteur = saturate(p.y / 1.65);
                 float nappe = Nappe(float2(p.x + p.z * 0.32, p.y) * float2(8.5, 5.2)

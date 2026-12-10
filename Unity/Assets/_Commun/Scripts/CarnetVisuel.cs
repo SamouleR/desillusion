@@ -20,12 +20,14 @@ public class CarnetVisuel : MonoBehaviour
 {
     public static CarnetVisuel Instance { get; private set; }
 
-    const float LargeurPage = 0.092f, HauteurPage = 0.135f, DureeOuverture = 0.8f, DelaiAppui = 0.35f;
+    const float LargeurPage = 0.1f, HauteurPage = 0.1f * 1653f / 1165f, DureeOuverture = 0.8f, DelaiAppui = 0.35f;
     // Position dans la vue : en bas à droite, assez près pour être lu, sans cacher le centre
     static readonly Vector3 PositionVue = new Vector3(0.13f, -0.115f, 0.36f);
     Transform livre, couverture, cam;
     float ouverture; // 0 = fermé, 1 = ouvert
-    TextMeshPro pageGauche, pageDroite, rappel;
+    TextMeshPro pageGauche, pageDroite, rappel, titreDroite;
+    Material matPageGauche; // texture de la page de gauche = page de la salle du carnet imprimé
+    bool a5;
     Coroutine rappelEnCours;
     AudioSource son;
     bool ouvert;
@@ -139,6 +141,11 @@ public class CarnetVisuel : MonoBehaviour
         float m = Lisse(Mathf.Clamp01(ouverture / 0.35f));
         float e = Lisse(Mathf.Clamp01((ouverture - 0.35f) / 0.65f));
         if (couverture != null) couverture.localRotation = Quaternion.Euler(0, 172f * e, 0);
+        // l'écriture et les feuilles n'apparaissent qu'une fois la couverture bien ouverte :
+        // carnet fermé, elles transperçaient le cuir (le « bug » à l'ouverture)
+        bool pagesVisibles = a5 ? e > 0.001f : e > 0.55f;
+        if (pageDroite != null && pageDroite.transform.parent.gameObject.activeSelf != pagesVisibles) pageDroite.transform.parent.gameObject.SetActive(pagesVisibles);
+        if (pageGauche != null && pageGauche.transform.parent.gameObject.activeSelf != pagesVisibles) pageGauche.transform.parent.gameObject.SetActive(pagesVisibles);
         if (!ouvert && ouverture <= 0f && livre.gameObject.activeSelf) livre.gameObject.SetActive(false);
 
         if (livre.gameObject.activeSelf)
@@ -171,9 +178,10 @@ public class CarnetVisuel : MonoBehaviour
 
     void Remplir()
     {
+        if (a5) { RemplirA5(); return; }
         string salle = Carnet.SalleCourante;
         var g = new StringBuilder();
-        g.Append("<b>").Append(string.IsNullOrEmpty(salle) ? "Carnet" : salle).Append("</b>\n\n");
+        g.Append("<b><u><size=120%>").Append(string.IsNullOrEmpty(salle) ? "Carnet" : salle).Append("</size></u></b>\n\n");
         int trouvees = 0, total = 0;
         foreach (var id in Carnet.OrdreDescriptions)
         {
@@ -197,6 +205,149 @@ public class CarnetVisuel : MonoBehaviour
         pageDroite.text = dr.ToString();
     }
 
+    // ---------- carnet A5 : le même que le carnet imprimé (Resources/Carnet/A5) ----------
+
+    // Lignes des pages (en pixels de l'image 1165 x 1653) : la 1re à 470 px, puis tous les 95 px
+    const float PremiereLigne = 470f, PasLigne = 95f, ImageH = 1653f, ImageL = 1165f, MargeG = 111f;
+    const float Police = 0.052f; // 1 em = Police x 0,1 m en TextMeshPro 3D
+
+    static float LigneY(float px) => HauteurPage * 0.5f - px / ImageH * HauteurPage;
+
+    bool ConstruireA5()
+    {
+        var couv = Resources.Load<Texture2D>("Carnet/A5/Couverture");
+        var dos = Resources.Load<Texture2D>("Carnet/A5/QuatriemeCouverture");
+        var suite = Resources.Load<Texture2D>("Carnet/A5/Suite");
+        if (couv == null || dos == null || suite == null) return false;
+        a5 = true;
+        float W = LargeurPage, H = HauteurPage, carton = 0.0022f, bloc = 0.005f, debord = 0.0025f;
+        var cuir = Opaque(new Color(0.30f, 0.10f, 0.07f));
+        var tranche = Opaque(new Color(0.86f, 0.81f, 0.70f));
+        // Repère : dos en x = 0, tranche vers +x, joueur côté -z. Du joueur vers le fond :
+        // couverture (pivote en x = 0) | page de droite | bloc de pages | 4e de couverture
+        float zPage = 0.0003f;
+        Bloc("Bloc de pages", new Vector3(W / 2f, 0, zPage + bloc / 2f), new Vector3(W - 0.001f, H - 0.002f, bloc), tranche);
+        Bloc("Plat arrière", new Vector3(W / 2f, 0, zPage + bloc + carton / 2f), new Vector3(W + debord, H + debord, carton), cuir);
+        Bloc("Dos", new Vector3(-carton / 2f, 0, (zPage + bloc + carton) / 2f - carton / 2f), new Vector3(carton, H + debord, bloc + 2f * carton + zPage), cuir);
+        var quatrieme = Plaque("Quatrième de couverture", livre, new Vector3(W / 2f, 0, zPage + bloc + carton + 0.0002f), new Vector2(W + debord, H + debord), dos);
+        quatrieme.localRotation = Quaternion.Euler(0, 180f, 0);
+        // page de droite : une feuille lignée, posée sur le bloc
+        var droite = new GameObject("Page droite").transform;
+        droite.SetParent(livre, false);
+        droite.localPosition = new Vector3(W / 2f, 0, zPage - 0.0001f);
+        Plaque("Feuille", droite, Vector3.zero, new Vector2(W - 0.001f, H - 0.002f), suite);
+        pageDroite = TexteA5(droite, 0.0002f);
+        titreDroite = TexteA5(droite, 0.0002f);
+        titreDroite.fontSize = Police * 1.55f;
+        titreDroite.transform.localPosition = new Vector3(0, LigneY(125f), titreDroite.transform.localPosition.z);
+        titreDroite.text = "Prochaine étape";
+
+        // couverture : carton + visuel imprimé dehors, première page (celle de la salle) dedans
+        couverture = new GameObject("Couverture (charnière)").transform;
+        couverture.SetParent(livre, false);
+        couverture.localPosition = new Vector3(0, 0, -0.0001f);
+        var plat = Bloc("Plat avant", new Vector3(W / 2f, 0, -carton / 2f - 0.0001f), new Vector3(W + debord, H + debord, carton), cuir);
+        plat.SetParent(couverture, false);
+        plat.localPosition = new Vector3(W / 2f, 0, -carton / 2f);
+        Plaque("Couverture imprimée", couverture, new Vector3(W / 2f, 0, -carton - 0.0002f), new Vector2(W + debord, H + debord), couv);
+        var gauche = new GameObject("Page gauche").transform;
+        gauche.SetParent(couverture, false);
+        gauche.localPosition = new Vector3(W / 2f, 0, 0.0001f);
+        gauche.localRotation = Quaternion.Euler(0, 180f, 0);
+        var f = Plaque("Feuille", gauche, Vector3.zero, new Vector2(W - 0.001f, H - 0.002f), suite);
+        matPageGauche = f.GetComponent<Renderer>().sharedMaterial;
+        pageGauche = TexteA5(gauche, 0.0002f);
+        livre.gameObject.SetActive(false);
+        return true;
+    }
+
+    Transform Plaque(string nom, Transform parent, Vector3 pos, Vector2 taille, Texture2D tex)
+    {
+        var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        Destroy(q.GetComponent<Collider>());
+        q.name = nom;
+        q.transform.SetParent(parent, false);
+        q.transform.localPosition = pos;
+        q.transform.localScale = new Vector3(taille.x, taille.y, 1f);
+        var r = q.GetComponent<Renderer>();
+        r.sharedMaterial = Opaque(Color.white, tex);
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return q.transform;
+    }
+
+    // Texte posé sur les lignes de la feuille : chaque ligne de texte tombe sur une ligne imprimée
+    TextMeshPro TexteA5(Transform page, float decalage)
+    {
+        var t = new GameObject("Texte");
+        t.transform.SetParent(page, false);
+        t.transform.localPosition = new Vector3(0, 0, -decalage);
+        var tmp = t.AddComponent<TextMeshPro>();
+        var police = Resources.Load<TMP_FontAsset>("Polices/IMFellEnglish SDF");
+        if (police != null) tmp.font = police;
+        tmp.fontSize = Police;
+        tmp.color = new Color(0.16f, 0.09f, 0.05f);
+        tmp.alignment = TextAlignmentOptions.TopLeft;
+        tmp.textWrappingMode = TextWrappingModes.Normal;
+        tmp.overflowMode = TextOverflowModes.Truncate;
+        tmp.margin = Vector4.zero;
+        float l = LargeurPage * (1f - 2f * MargeG / ImageL);
+        float bas = LigneY(1600f);
+        // haut du cadre : une ligne au-dessus de la 1re ligne imprimée, le texte « s'assoit » dessus
+        float haut = LigneY(PremiereLigne) + HauteurPage * PasLigne / ImageH * DecalageLigne;
+        tmp.rectTransform.pivot = new Vector2(0.5f, 1f);
+        tmp.rectTransform.sizeDelta = new Vector2(l, haut - bas);
+        t.transform.localPosition = new Vector3(0, haut, -decalage);
+        tmp.sortingOrder = 1;
+        return tmp;
+    }
+
+    public static float DecalageLigne = 0.92f; // réglé sur les captures : la base des lettres juste au-dessus du trait
+
+    static string Interligne => "<line-height=" + (HauteurPage * PasLigne / ImageH / (Police * 0.1f)).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + "em>";
+
+    static string PageDeSalle(string salle)
+    {
+        string s = (salle ?? "").ToLowerInvariant();
+        if (s.Contains("caverne") || s.Contains("préhistoire") || s.Contains("prehistoire")) return "Carnet/A5/Salle1";
+        if (s.Contains("sanctuaire") || s.Contains("japon") || s.Contains("éclipse")) return "Carnet/A5/Salle2";
+        if (s.Contains("crypte") || s.Contains("vampire")) return "Carnet/A5/Salle3";
+        if (s.Contains("chambre") || s.Contains("futur")) return "Carnet/A5/Salle4";
+        return null;
+    }
+
+    void RemplirA5()
+    {
+        string salle = Carnet.SalleCourante;
+        string chemin = PageDeSalle(salle);
+        var tex = chemin != null ? Resources.Load<Texture2D>(chemin) : null;
+        if (tex == null) tex = Resources.Load<Texture2D>("Carnet/A5/Suite");
+        matPageGauche.mainTexture = tex;
+        if (matPageGauche.HasProperty("_BaseMap")) matPageGauche.SetTexture("_BaseMap", tex);
+
+        var g = new StringBuilder(Interligne);
+        if (chemin == null && !string.IsNullOrEmpty(salle)) g.Append(salle).Append('\n');
+        int trouvees = 0, total = 0;
+        foreach (var id in Carnet.OrdreDescriptions)
+        {
+            if (!Carnet.Decrite(id, out var d) || d.salle != salle) continue;
+            total++;
+            if (Carnet.Contient(id)) { trouvees++; g.Append(d.texte).Append('\n'); }
+        }
+        if (total > trouvees) g.Append("<color=#8a7a66>? ? ?  (encore ").Append(total - trouvees).Append(" à découvrir)</color>");
+        pageGauche.text = g.ToString();
+
+        var dr = new StringBuilder(Interligne);
+        dr.Append(string.IsNullOrEmpty(Carnet.Objectif) ? "<color=#8a7a66>Rien pour l'instant.</color>" : Carnet.Objectif).Append('\n');
+        bool avant = false;
+        foreach (var id in Carnet.OrdreDescriptions)
+        {
+            if (!Carnet.Decrite(id, out var d) || d.salle == salle || !Carnet.Contient(id)) continue;
+            if (!avant) { dr.Append("\n<color=#7a1f14>Salles précédentes</color>\n"); avant = true; }
+            dr.Append(d.texte).Append('\n');
+        }
+        pageDroite.text = dr.ToString();
+    }
+
     // ---------- construction ----------
 
     void Construire()
@@ -207,6 +358,7 @@ public class CarnetVisuel : MonoBehaviour
 
         livre = new GameObject("Livre").transform;
         livre.SetParent(transform, false);
+        if (ConstruireA5()) { ConstruireRappel(); return; }
         if (ConstruireModele(tex)) { ConstruireRappel(); return; }
         // Le dos du carnet est en x = 0 ; la partie droite (4e de couverture + pages) reste fixe
         Bloc("Quatrième de couverture", new Vector3(LargeurPage / 2f, 0, 0.004f), new Vector3(LargeurPage + 0.006f, HauteurPage + 0.008f, 0.003f), cuir);
@@ -225,7 +377,7 @@ public class CarnetVisuel : MonoBehaviour
         var gauche = new GameObject("Support page gauche").transform;
         gauche.SetParent(couverture, false);
         gauche.localPosition = new Vector3(LargeurPage / 2f, 0, -0.0011f); // côté intérieur de la couverture (vers les pages)
-        gauche.localRotation = Quaternion.Euler(0, 180f, 0);
+        gauche.localRotation = Quaternion.Euler(0, 180f, 0); // la texture retournée met l'ombre de la reliure près du dos
         pageGauche = Page("Page gauche", gauche, Vector3.zero, tex);
         livre.gameObject.SetActive(false);
         ConstruireRappel();
@@ -240,24 +392,38 @@ public class CarnetVisuel : MonoBehaviour
         var mCouv = MeshModele("Couverture"); var mDos = MeshModele("Dos"); var mPages = MeshModele("Pages");
         if (mCouv == null || mDos == null || mPages == null) return false;
         var cuir = Texture("Cuir"); var feuilles = Texture("Papier");
-        var matCuir = Opaque(new Color(0.9f, 0.85f, 0.8f), cuir);
-        var matPages = Opaque(new Color(0.95f, 0.92f, 0.85f), feuilles);
+        var matCuir = Opaque(new Color(0.85f, 0.78f, 0.72f), cuir);
+        var matPages = Opaque(new Color(0.9f, 0.84f, 0.72f), feuilles);
         Partie("Dos et 4e de couverture", livre, mDos, matCuir);
-        Partie("Bloc de pages", livre, mPages, matPages);
+        var blocPages = Partie("Bloc de pages", livre, mPages, matPages);
+        // un peu plus petit et en retrait : fermé, les pages ne doivent pas dépasser du cuir
+        blocPages.localScale = new Vector3(0.975f, 0.975f, 0.85f);
+        blocPages.localPosition = new Vector3(0.0012f, 0f, 0.0012f);
+        // bande de cuir sur la charnière : fermé, on voyait une fente claire le long du dos
+        var bande = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        Destroy(bande.GetComponent<Collider>());
+        bande.name = "Bande de charnière";
+        bande.transform.SetParent(livre, false);
+        bande.transform.localPosition = new Vector3(0.0012f, 0f, 0.0006f);
+        bande.transform.localScale = new Vector3(0.0075f, mDos.bounds.size.y * 0.995f, 0.0045f);
+        bande.GetComponent<Renderer>().sharedMaterial = matCuir;
         couverture = new GameObject("Couverture (charnière)").transform;
         couverture.SetParent(livre, false);
         Partie("Couverture", couverture, mCouv, matCuir);
         var mBouton = MeshModele("Bouton");
         if (mBouton != null) Partie("Bouton du fermoir", couverture, mBouton, Opaque(Color.white, Texture("Bouton")));
 
-        // Page de droite : posée sur le bloc de pages, face au joueur
-        pageDroite = Page("Page droite", livre, new Vector3(0.046f, 0, 0.0040f), papier);
+        // Page de droite : seulement l'écriture, posée sur les vraies pages du modèle
+        // vraies feuilles de papier vieilli (bords jaunis, ombre côté reliure), posées sur les pages du modèle
+        var vieille = Texture("PageVieillie");
+        pageDroite = Page("Page droite", livre, new Vector3(0.046f, 0, 0.0034f), vieille != null ? vieille : papier, 0.006f);
         // Page de gauche : collée à l'intérieur de la couverture, visible une fois la couverture rabattue
         var gauche = new GameObject("Support page gauche").transform;
         gauche.SetParent(couverture, false);
         gauche.localPosition = new Vector3(0.047f, 0, 0.0080f);
         gauche.localRotation = Quaternion.Euler(0, 180f, 0);
-        pageGauche = Page("Page gauche", gauche, Vector3.zero, papier);
+        // feuille de papier vieilli (pas la texture du modèle : c'est un atlas, d'où le « carré blanc »)
+        pageGauche = Page("Page gauche", gauche, Vector3.zero, vieille != null ? vieille : papier, 0.012f);
         livre.gameObject.SetActive(false);
         return true;
     }
@@ -271,7 +437,7 @@ public class CarnetVisuel : MonoBehaviour
 
     static Texture2D Texture(string nom) => Resources.Load<Texture2D>("Carnet/Modele/" + nom);
 
-    static void Partie(string nom, Transform parent, Mesh mesh, Material mat)
+    static Transform Partie(string nom, Transform parent, Mesh mesh, Material mat)
     {
         var go = new GameObject(nom);
         go.transform.SetParent(parent, false);
@@ -279,6 +445,7 @@ public class CarnetVisuel : MonoBehaviour
         var r = go.AddComponent<MeshRenderer>();
         r.sharedMaterial = mat;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return go.transform;
     }
 
     void ConstruireRappel()
@@ -308,28 +475,39 @@ public class CarnetVisuel : MonoBehaviour
         return go.transform;
     }
 
-    TextMeshPro Page(string nom, Transform parent, Vector3 pos, Texture2D tex)
+    // tex = null : pas de feuille, juste l'écriture (posée sur les pages du modèle). retrait : marge laissée autour de la feuille
+    TextMeshPro Page(string nom, Transform parent, Vector3 pos, Texture2D tex, float retrait = 0.004f)
     {
         var page = new GameObject(nom).transform;
         page.SetParent(parent, false);
         page.localPosition = pos;
+        if (tex != null) Feuille(page, tex, retrait);
+        return Texte(page);
+    }
+
+    void Feuille(Transform page, Texture2D tex, float retrait)
+    {
         var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
         Destroy(q.GetComponent<Collider>());
         q.transform.SetParent(page, false);
         q.transform.localPosition = new Vector3(0, 0, 0.0004f);
-        q.transform.localScale = new Vector3(LargeurPage - 0.004f, HauteurPage - 0.004f, 1f);
-        var mp = Opaque(new Color(0.86f, 0.82f, 0.72f));
+        q.transform.localScale = new Vector3(LargeurPage - retrait, HauteurPage - retrait, 1f);
+        var mp = Opaque(new Color(0.92f, 0.88f, 0.8f));
         mp.mainTexture = tex;
         if (mp.HasProperty("_BaseMap")) mp.SetTexture("_BaseMap", tex);
         q.GetComponent<Renderer>().sharedMaterial = mp;
+    }
 
+    static TextMeshPro Texte(Transform page)
+    {
         var t = new GameObject("Texte");
         t.transform.SetParent(page, false);
         var tmp = t.AddComponent<TextMeshPro>();
         var police = Resources.Load<TMP_FontAsset>("Polices/IMFellEnglish SDF");
         if (police != null) tmp.font = police;
-        tmp.fontSize = 0.062f;
-        tmp.color = new Color(0.18f, 0.1f, 0.05f);
+        tmp.fontSize = 0.066f;
+        tmp.color = new Color(0.14f, 0.08f, 0.04f);
+        tmp.margin = new Vector4(0.003f, 0.004f, 0.002f, 0.002f);
         tmp.alignment = TextAlignmentOptions.TopLeft;
         tmp.textWrappingMode = TextWrappingModes.Normal;
         tmp.overflowMode = TextOverflowModes.Truncate;

@@ -1,0 +1,1 @@
+MercyMeshy.fbx / MercyMeshy_Couleur.jpg : modèle généré par IA avec Meshy (meshy.ai, offre gratuite, licence CC BY 4.0, créditer Meshy), à partir d'une image générée par IA sur Tripo. Squelette Mixamo fait par le rig automatique de Meshy ; allégé à 16 000 triangles et bras baissés dans Blender (script). À signaler comme contenu généré par IA.

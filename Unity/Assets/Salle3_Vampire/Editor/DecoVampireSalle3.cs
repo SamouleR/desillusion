@@ -79,7 +79,7 @@ public static class DecoVampireSalle3
         if (meuble != null)
         {
             var lim = Limites(meuble);
-            pos = new Vector3(lim.center.x + 0.04f, lim.max.y, lim.max.z - 0.13f);
+            pos = new Vector3(lim.center.x - 0.05f, lim.max.y, lim.max.z - 0.22f); // bien posée sur le dessus, côté mur
         }
         else Debug.LogWarning("[Salle 3] Bibliothèque introuvable pour la bougie");
         var b = (GameObject)PrefabUtility.InstantiatePrefab(fbx, racine);
