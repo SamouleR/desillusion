@@ -1,0 +1,1 @@
+Vent_provisoire.wav : son généré par script (bruit filtré), libre de droits. Provisoire, à remplacer par un vrai son d'ambiance.
