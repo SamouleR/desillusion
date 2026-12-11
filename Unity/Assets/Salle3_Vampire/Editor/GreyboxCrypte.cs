@@ -51,8 +51,11 @@ public static class GreyboxCrypte
         Cube("Mur sud (gauche porte)", murs, new Vector3(-1.15f, 1.3f, -1.7f), new Vector3(1.3f, 2.6f, 0.2f), pierre);
         Cube("Mur sud (droite porte)", murs, new Vector3(1.15f, 1.3f, -1.7f), new Vector3(1.3f, 2.6f, 0.2f), pierre);
         Cube("Mur sud (linteau)", murs, new Vector3(0, 2.4f, -1.7f), new Vector3(1f, 0.4f, 0.2f), pierre);
-        Cube("Porte entrouverte", murs, new Vector3(-0.35f, 1.1f, -1.95f), new Vector3(0.9f, 2.2f, 0.06f), bois)
-            .transform.rotation = Quaternion.Euler(0, -35f, 0);
+        // (plus de porte en bois entrouverte : la grille en fer suffit, voir Escalier)
+
+        // Derrière la porte : un escalier de pierre qui remonte vers la nuit (la crypte est sous terre).
+        // La neige descend les marches et entre dans la crypte, une lueur de lune bleutée vient d'en haut.
+        Escalier(murs);
 
         // 1. Cercueil au nord, sur tréteaux, couvercle appuyé derrière
         var cercueil = Groupe("1 Cercueil (illusion + loupe)", root);
@@ -544,6 +547,102 @@ public static class GreyboxCrypte
         var g = new GameObject(nom).transform;
         g.SetParent(parent, false);
         return g;
+    }
+
+    static void Escalier(Transform parent)
+    {
+        var g = Groupe("Escalier vers la sortie", parent);
+        const int marches = 8; const float haut = 0.18f, giron = 0.28f, largeur = 1.0f, z0 = -2.5f;
+        // palier juste derrière la porte
+        Cube("Palier", g, new Vector3(0, -0.05f, -2.15f), new Vector3(largeur, 0.1f, 0.7f), pierre);
+        var neigeSol = AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}/Neige_Sol.mat");
+        if (neigeSol == null) { neigeSol = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(neigeSol, $"{MatDir}/Neige_Sol.mat"); }
+        neigeSol.SetColor("_BaseColor", new Color(0.78f, 0.82f, 0.9f));
+        neigeSol.SetFloat("_Smoothness", 0.55f);
+        EditorUtility.SetDirty(neigeSol);
+        for (int i = 0; i < marches; i++)
+        {
+            float h = (i + 1) * haut, z = z0 - (i + 0.5f) * giron;
+            Cube($"Marche {i + 1}", g, new Vector3(0, h / 2f, z), new Vector3(largeur, h, giron), pierre);
+            // un peu de neige poussée contre le fond de chaque marche, plus il y en a vers le haut
+            float e = 0.06f + 0.012f * i;
+            Cube($"Neige marche {i + 1}", g, new Vector3(0, h + 0.006f, z - giron / 2f + e / 2f + 0.01f), new Vector3(largeur - 0.08f, 0.012f + 0.003f * i, e), neigeSol, false);
+        }
+        float zHaut = z0 - marches * giron, yHaut = marches * haut;
+        Cube("Palier du haut (neige)", g, new Vector3(0, yHaut - 0.03f, zHaut - 0.3f), new Vector3(largeur, 0.06f, 0.6f), neigeSol);
+        float zMilieu = (-1.6f + zHaut - 0.6f) / 2f, longueur = -1.6f - (zHaut - 0.6f);
+        Cube("Mur de l'escalier (ouest)", g, new Vector3(-0.6f, 2.0f, zMilieu), new Vector3(0.2f, 4.0f, longueur), pierre);
+        Cube("Mur de l'escalier (est)", g, new Vector3(0.6f, 2.0f, zMilieu), new Vector3(0.2f, 4.0f, longueur), pierre);
+        // plafond : plat au-dessus du palier, puis en pente au-dessus des marches
+        Cube("Plafond du palier", g, new Vector3(0, 2.65f, -2.15f), new Vector3(1.4f, 0.1f, 0.7f), pierre);
+        float pente = Mathf.Atan2(yHaut, marches * giron) * Mathf.Rad2Deg;
+        float lPente = Mathf.Sqrt(yHaut * yHaut + marches * giron * marches * giron);
+        Cube("Voûte de l'escalier", g, new Vector3(0, 2.65f + yHaut / 2f, z0 - marches * giron / 2f), new Vector3(1.4f, 0.1f, lPente), pierre)
+            .transform.localRotation = Quaternion.Euler(pente, 0, 0);
+        // grille en fer forgé fermée au pied des marches : on voit l'escalier, on ne passe pas
+        Grille(g, new Vector3(0, 0, -2.42f), largeur);
+        // la nuit au bout : un ciel d'hiver bleu sombre (sans lumière propre, il ne coûte rien)
+        var ciel = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        Object.DestroyImmediate(ciel.GetComponent<Collider>());
+        ciel.name = "Nuit dehors";
+        ciel.transform.SetParent(g, false);
+        ciel.transform.localPosition = new Vector3(0, yHaut + 1.2f, zHaut - 0.6f);
+        ciel.transform.localScale = new Vector3(1.2f, 2.4f, 1f);
+        ciel.transform.localRotation = Quaternion.Euler(0, 0, 0); // face vers +Z, vers la crypte
+        var matCiel = AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}/Nuit_Dehors.mat");
+        if (matCiel == null) { matCiel = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(matCiel, $"{MatDir}/Nuit_Dehors.mat"); }
+        matCiel.SetColor("_BaseColor", new Color(0.07f, 0.1f, 0.2f));
+        EditorUtility.SetDirty(matCiel);
+        ciel.GetComponent<Renderer>().sharedMaterial = matCiel;
+        // lueur de lune qui descend les marches
+        var lune = new GameObject("Lune en haut de l'escalier").AddComponent<Light>();
+        lune.transform.SetParent(g, false);
+        lune.transform.localPosition = new Vector3(0, yHaut + 1.6f, zHaut - 0.4f);
+        lune.transform.localRotation = Quaternion.Euler(30f, 0f, 0f);
+        lune.type = LightType.Spot; lune.spotAngle = 70f; lune.range = 5f; lune.intensity = 0.9f;
+        lune.color = new Color(0.55f, 0.66f, 1f); lune.shadows = LightShadows.None;
+        lune.intensity = 0.45f;
+        // et là-haut, une lueur jaunâtre qui tremble et s'éteint parfois : quelqu'un passe ?
+        var lueur = new GameObject("Lueur lugubre en haut").AddComponent<Light>();
+        lueur.transform.SetParent(g, false);
+        lueur.transform.localPosition = new Vector3(0.25f, yHaut + 0.9f, zHaut - 0.45f);
+        lueur.type = LightType.Point; lueur.range = 3.2f; lueur.shadows = LightShadows.None;
+        lueur.color = new Color(0.78f, 0.86f, 0.52f);
+        lueur.gameObject.AddComponent<LueurLugubre>().intensite = 1.4f;
+    }
+
+    static void Grille(Transform parent, Vector3 pos, float largeur)
+    {
+        const string D = "Assets/Salle3_Vampire/Modeles/Sketchfab/Grille";
+        var fbx = AssetDatabase.LoadAssetAtPath<GameObject>($"{D}/Grille.fbx");
+        var imp = AssetImporter.GetAtPath($"{D}/Grille_Normale.png") as TextureImporter;
+        if (imp != null && imp.textureType != TextureImporterType.NormalMap) { imp.textureType = TextureImporterType.NormalMap; imp.SaveAndReimport(); }
+        var bloc = new GameObject("Grille en fer (fermée)");
+        bloc.transform.SetParent(parent, false);
+        bloc.transform.localPosition = pos;
+        float hauteurGrille = 1.74f;
+        if (fbx != null)
+        {
+            var g = (GameObject)PrefabUtility.InstantiatePrefab(fbx, bloc.transform);
+            var r0 = g.GetComponentInChildren<Renderer>();
+            float k = largeur / Mathf.Max(0.01f, r0.bounds.size.x);
+            g.transform.localScale = Vector3.one * k;
+            hauteurGrille = r0.bounds.size.y;
+            var mat = AssetDatabase.LoadAssetAtPath<Material>($"{D}/Grille.mat");
+            if (mat == null) { mat = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(mat, $"{D}/Grille.mat"); }
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{D}/Grille_Couleur.jpg"));
+            mat.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{D}/Grille_Normale.png")); mat.EnableKeyword("_NORMALMAP");
+            mat.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{D}/Grille_Metal.png")); mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+            mat.SetFloat("_Smoothness", 0.6f);
+            EditorUtility.SetDirty(mat);
+            foreach (var r in g.GetComponentsInChildren<Renderer>()) r.sharedMaterial = mat;
+        }
+        else Debug.LogWarning("[Salle 3] Grille.fbx introuvable : passage bloqué sans grille visible");
+        // linteau de pierre au-dessus de la grille, jusqu'à la voûte
+        Cube("Linteau de la grille", bloc.transform, new Vector3(0, (hauteurGrille + 2.65f) / 2f, 0), new Vector3(largeur, 2.65f - hauteurGrille, 0.22f), pierre);
+        // personne ne passe (et dans la vraie salle, c'est le mur)
+        var mur = bloc.AddComponent<BoxCollider>();
+        mur.center = new Vector3(0, 1.3f, 0); mur.size = new Vector3(largeur, 2.6f, 0.15f);
     }
 
     static GameObject Cube(string nom, Transform parent, Vector3 pos, Vector3 taille, Material m, bool collider = true)

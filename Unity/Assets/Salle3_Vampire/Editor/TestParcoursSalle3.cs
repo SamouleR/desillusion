@@ -106,6 +106,13 @@ static class TestParcoursSalle3
             Capturer(camTest, Path.Combine(dossier, "registre_ecrit.png"));
             Debug.Log("[Test] Registre écrit : " + (reg.ecriture != null ? reg.ecriture.text : "pas de page"));
         }
+        // la porte et l'escalier qui remonte vers la nuit
+        Vue(new Vector3(0.3f, 1.55f, 0.6f), new Vector3(0f, 1.3f, -3f));
+        yield return new WaitForEndOfFrame();
+        Capturer(camTest, Path.Combine(dossier, "porte_escalier.png"));
+        Vue(new Vector3(0.1f, 1.5f, -1.2f), new Vector3(0f, 1.6f, -4f));
+        yield return new WaitForEndOfFrame();
+        Capturer(camTest, Path.Combine(dossier, "escalier_pres.png"));
         // le corps de Mercy dans le cercueil, de près
         if (revel.corps != null)
         {

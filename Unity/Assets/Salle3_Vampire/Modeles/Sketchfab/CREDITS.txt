@@ -46,3 +46,5 @@ Textures réduites en 1024 px et converties pour URP. Adaptations de géométrie
   https://sketchfab.com/3d-models/old-wooden-chest-45f93c78e5174036801bfb535c139ac7
 - Chandelier de fer : "Candelabra" par BitGem (bitgem)
   https://sketchfab.com/3d-models/candelabra-89f71a03a338491c92ada680e6f51749
+- Grille en fer de l'escalier : "Rusty old gate" par Ret.ouchs (ret.ouchs), CC BY 4.0 (un seul battant gardé)
+  https://sketchfab.com/3d-models/rusty-old-gate-59a45c1917aa4d1c9cc5d8f9ae01c58b

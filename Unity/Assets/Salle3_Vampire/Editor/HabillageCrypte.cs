@@ -242,22 +242,22 @@ public static class HabillageCrypte
     {
         var go = new GameObject("Neige (porte)");
         go.transform.SetParent(parent, false);
-        go.transform.localPosition = new Vector3(0, 2.3f, -2.1f);
+        go.transform.localPosition = new Vector3(0, 2.6f, -4.3f); // tombe en haut de l'escalier et descend les marches
         var ps = go.AddComponent<ParticleSystem>();
         var main = ps.main;
         main.loop = true; main.prewarm = true;
-        main.startLifetime = 5f; main.startSpeed = 0f;
+        main.startLifetime = 9f; main.startSpeed = 0f;
         main.startSize = new ParticleSystem.MinMaxCurve(0.01f, 0.025f);
         main.startColor = new Color(0.45f, 0.5f, 0.6f, 0.6f);
         main.gravityModifier = 0.05f;
         main.maxParticles = 200;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         var em = ps.emission; em.rateOverTime = 30f;
-        var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(1.4f, 0.1f, 0.8f);
+        var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(0.9f, 0.1f, 1.0f);
         var vel = ps.velocityOverLifetime; vel.enabled = true;
         vel.x = new ParticleSystem.MinMaxCurve(-0.05f, 0.05f);
         vel.y = new ParticleSystem.MinMaxCurve(0f, 0f);
-        vel.z = new ParticleSystem.MinMaxCurve(0.08f, 0.2f);
+        vel.z = new ParticleSystem.MinMaxCurve(0.25f, 0.45f); // le courant d'air pousse la neige vers la crypte
         go.GetComponent<ParticleSystemRenderer>().sharedMaterial = MatParticules("Neige", tex);
     }
 
