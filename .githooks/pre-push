@@ -1,0 +1,16 @@
+#!/bin/sh
+# Désillusion : pas de push direct sur main. On pousse sa branche et on ouvre une pull request.
+# Activation (une seule fois par PC, dans le dossier du dépôt) : git config core.hooksPath .githooks
+# Ce dossier remplace .git/hooks : il garde donc aussi les crochets de Git LFS (sinon les .png/.fbx ne partent pas).
+entrees=$(cat)
+echo "$entrees" | while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "" >&2
+    echo "  Push direct sur main refusé." >&2
+    echo "  Pousse ta branche (ex. git push origin salle1-prehistoire) puis ouvre une pull request vers main sur GitHub." >&2
+    echo "" >&2
+    exit 1
+  fi
+done || exit 1
+command -v git-lfs >/dev/null 2>&1 || { printf >&2 "\nGit LFS est introuvable : installe-le (git lfs install).\n"; exit 2; }
+echo "$entrees" | git lfs pre-push "$@"

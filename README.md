@@ -21,6 +21,7 @@ Unity/Assets/
 Chaque salle a sa scène dans `SalleX/Scenes/`. On ne modifie **que son dossier et sa scène**.
 
 ## Règles Git
+- **À faire une fois sur chaque PC** (dans le dossier du dépôt) : `git config core.hooksPath .githooks`. Ensuite, un `git push` vers `main` est refusé : on pousse sa branche et on ouvre une pull request. Si quelqu'un pousse quand même sur `main`, l'action GitHub « Garde de main » échoue et ouvre une issue pour prévenir l'équipe (GitHub ne bloque pas le push sur un dépôt privé en offre gratuite).
 - Une branche par personne (`salle1-prehistoire`, `salle3-vampire`…), jamais de travail direct sur `main`.
 - Pull request vers `main` pour fusionner. On ne touche jamais à la scène d'un autre (les scènes fusionnent mal).
 - Sources lourdes (.blend, .psd, WAV de travail, rushes) sur le Google Drive. Dans Unity : seulement les exports (.fbx, .png, .wav/.ogg finaux).

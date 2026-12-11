@@ -1,0 +1,27 @@
+# Désillusion : alerte si quelqu'un pousse sur main sans passer par une pull request.
+# (GitHub ne bloque pas le push sur un dépôt privé en offre gratuite : on le signale à toute l'équipe.)
+name: Garde de main
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Le commit vient-il d'une pull request ?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prs=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" --jq 'map(select(.merged_at != null)) | length')
+          if [ "$prs" = "0" ]; then
+            gh issue create --repo "${{ github.repository }}" \
+              --title "Push direct sur main par ${{ github.actor }}" \
+              --body "Le commit ${{ github.sha }} a été poussé sur main sans pull request (${{ github.event.head_commit.message }}). Règle de l'équipe : travailler sur sa branche et passer par une pull request. Si c'était une erreur, refaites-le via une PR." 
+            echo "::error::Push direct sur main sans pull request"
+            exit 1
+          fi
+          echo "OK : le commit vient d'une pull request fusionnée."
