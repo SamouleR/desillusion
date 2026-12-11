@@ -1,0 +1,5 @@
+Grotto Cavern Cave — pixol3d
+https://sketchfab.com/3d-models/grotto-cavern-cave-aa059550ba7543b9b5eb37d7fc19363d
+Licence de la fiche : Creative Commons Attribution (CC BY).
+Le ZIP téléchargé par le propriétaire du projet fournit GRUTA_BASE.OBJ, BaseColor, Normal et Roughness.
+Conserver cette attribution dans les crédits du jeu.

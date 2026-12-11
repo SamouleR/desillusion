@@ -1,0 +1,256 @@
+fileFormatVersion: 2
+guid: c2eb8b62269a9fc41b5fb04ca6956066
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: color_000
+    second: {fileID: 2100000, guid: b41793d328fd4246929c03fca3851a10, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: color_cccccc
+    second: {fileID: 2100000, guid: a3027407e52d4eaa9ca1bdaf6f2e7595, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurus_eyesiris
+    second: {fileID: 2100000, guid: 2b12bc51d6a442c3865951d23af71189, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusa
+    second: {fileID: 2100000, guid: 099e92fef9aa40288ae2cdc8313785cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusa.001
+    second: {fileID: 2100000, guid: 099e92fef9aa40288ae2cdc8313785cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusa.002
+    second: {fileID: 2100000, guid: 099e92fef9aa40288ae2cdc8313785cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusa.003
+    second: {fileID: 2100000, guid: 099e92fef9aa40288ae2cdc8313785cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusa.004
+    second: {fileID: 2100000, guid: 099e92fef9aa40288ae2cdc8313785cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusa.005
+    second: {fileID: 2100000, guid: 099e92fef9aa40288ae2cdc8313785cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusa.006
+    second: {fileID: 2100000, guid: 099e92fef9aa40288ae2cdc8313785cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusa.007
+    second: {fileID: 2100000, guid: 099e92fef9aa40288ae2cdc8313785cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusa.008
+    second: {fileID: 2100000, guid: 099e92fef9aa40288ae2cdc8313785cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusa.009
+    second: {fileID: 2100000, guid: 099e92fef9aa40288ae2cdc8313785cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusa.010
+    second: {fileID: 2100000, guid: 099e92fef9aa40288ae2cdc8313785cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusa.011
+    second: {fileID: 2100000, guid: 099e92fef9aa40288ae2cdc8313785cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusb
+    second: {fileID: 2100000, guid: 49197443bf69436db6f2843ccb4570c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusb.001
+    second: {fileID: 2100000, guid: 49197443bf69436db6f2843ccb4570c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusb.002
+    second: {fileID: 2100000, guid: 49197443bf69436db6f2843ccb4570c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusb.003
+    second: {fileID: 2100000, guid: 49197443bf69436db6f2843ccb4570c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusb.004
+    second: {fileID: 2100000, guid: 49197443bf69436db6f2843ccb4570c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusb.005
+    second: {fileID: 2100000, guid: 49197443bf69436db6f2843ccb4570c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusb.006
+    second: {fileID: 2100000, guid: 49197443bf69436db6f2843ccb4570c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusb.007
+    second: {fileID: 2100000, guid: 49197443bf69436db6f2843ccb4570c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusb.008
+    second: {fileID: 2100000, guid: 49197443bf69436db6f2843ccb4570c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusc
+    second: {fileID: 2100000, guid: 0eeae0f7045f4102a7650a793f30de75, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusc.001
+    second: {fileID: 2100000, guid: 0eeae0f7045f4102a7650a793f30de75, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusc.002
+    second: {fileID: 2100000, guid: 0eeae0f7045f4102a7650a793f30de75, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusc.003
+    second: {fileID: 2100000, guid: 0eeae0f7045f4102a7650a793f30de75, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: sk90_tyrannosaurusc.004
+    second: {fileID: 2100000, guid: 0eeae0f7045f4102a7650a793f30de75, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

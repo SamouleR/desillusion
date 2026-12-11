@@ -1,0 +1,27 @@
+VBCSCompilerServerWatchdog: watching VBCSCompiler (PID 864)
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.3/staging' branch; Version is '6000.3.30f1 (2fdaaa454674) revision 3136170'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) Core' Language: 'fr' Physical Memory: 16309 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-07T18:54:56Z
+[Licensing::IpcConnector] Connection to channel LicenseClient-utilisateur refused
+Assertion failed on expression: 'SUCCEEDED(hr)'
+Assertion failed on expression: 'wmiOpened'
+Assertion failed on expression: 'ERROR_SUCCESS == status'
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe
+-batchmode
+-nographics
+-quit
+-projectPath
+C:\Users\utilisateur\Documents\Desillusion\Unity
+-executeMethod
+PrehistoireSceneInstaller.Install
+-logFile
+C:\Users\utilisateur\Documents\Desillusion\Unity\prehistoire_install.log
+Successfully changed project path to: C:\Users\utilisateur\Documents\Desillusion\Unity
+C:/Users/utilisateur/Documents/Desillusion/Unity
+Exiting without the bug reporter. Application will terminate with return code 1
